@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1E293B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="LUMIÈRE 醫美諮詢">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>LUMIÈRE CLINIC | 醫美線上智慧諮詢 RWD Web App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        ivory: '#FAF9F6',
+                        pearl: '#FFFFFF',
+                        sage: {
+                            50: '#F4F7F5',
+                            100: '#E5EDE8',
+                            200: '#CBDCD2',
+                            300: '#A6C2B2',
+                            500: '#5C8374',
+                            600: '#46685B',
+                            700: '#355046',
+                        },
+                        champagne: {
+                            50: '#FBF9F5',
+                            100: '#F5EFE6',
+                            200: '#EADBC8',
+                            300: '#DEC3A4',
+                            400: '#CFA87E',
+                            500: '#B88D5E',
+                            600: '#9A7145',
+                        },
+                        slatebrand: {
+                            700: '#334155',
+                            800: '#1E293B',
+                            900: '#0F172A',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -10px rgba(70, 104, 91, 0.14)',
+                        'glass': '0 8px 32px 0 rgba(30, 41, 59, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF9F6;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(229, 237, 232, 0.65) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(245, 239, 230, 0.7) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #1E293B;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* PWA Safe Area 適配 */
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(234, 219, 200, 0.65);
+        }
+        .glass-header {
+            background: rgba(250, 248, 245, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(234, 219, 200, 0.7);
+        }
+        .glass-bottom-nav {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(234, 219, 200, 0.85);
+            box-shadow: 0 -8px 24px -6px rgba(30, 41, 59, 0.08);
+        }
+        /* 隱藏橫向捲軸但保留滑動能力 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF8F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #DEC3A4;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B88D5E;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 觸控回饋微動畫 */
+        .tap-scale:active {
+            transform: scale(0.98);
+        }
+        /* 首頁進度條與淡出動畫 */
+        @keyframes splashProgress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+        .animate-splash-bar {
+            animation: splashProgress 3s linear forwards;
+        }
+        .splash-fade-out {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-champagne-200 selection:text-slatebrand-900 overflow-hidden">
+
+    <!-- ========================================== -->
+    <!-- 純淨品牌歡迎首頁 (無任何選項與問題，3秒後自動跳轉) -->
+    <!-- ========================================== -->
+    <div id="splash-home" class="fixed inset-0 z-50 bg-ivory flex flex-col justify-between items-center p-8 sm:p-12 transition-all duration-700 overflow-hidden"
+         style="background-image: radial-gradient(at 15% 15%, rgba(229, 237, 232, 0.9) 0px, transparent 55%), radial-gradient(at 85% 85%, rgba(234, 219, 200, 0.9) 0px, transparent 55%);">
+        
+        <!-- 裝飾光暈 -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-sage-200/40 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-champagne-300/40 blur-3xl pointer-events-none"></div>
+
+        <!-- 頂部品牌標示 -->
+        <div class="relative z-10 w-full max-w-4xl flex items-center justify-center sm:justify-between">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/85 border border-champagne-200 text-xs font-semibold text-sage-700 shadow-sm">
+                <i class="ph-fill ph-sparkle text-champagne-500"></i> LUMIÈRE AESTHETICS
+            </span>
+            <span class="hidden sm:inline text-xs font-medium text-slatebrand-700 tracking-wider">專業醫美線上衛教諮詢平台</span>
+        </div>
+
+        <!-- 中央核心視覺與歡迎標題（純展示、無選項） -->
+        <div class="relative z-10 max-w-xl w-full text-center space-y-7 my-auto">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-[2rem] bg-gradient-to-br from-sage-500 to-sage-700 flex items-center justify-center text-white shadow-soft ring-8 ring-white/80">
+                <i class="ph-light ph-sparkle text-5xl sm:text-6xl"></i>
+            </div>
+
+            <div class="space-y-3.5">
+                <p class="text-xs sm:text-sm font-bold tracking-[0.28em] text-champagne-600 uppercase">
+                    Personalized Beauty Intelligence
+                </p>
+                <h1 class="text-4xl sm:text-5xl font-bold text-slatebrand-900 tracking-tight leading-tight">
+                    LUMIÈRE 美學智庫
+                </h1>
+                <p class="text-sm sm:text-lg text-slatebrand-700 leading-relaxed max-w-md mx-auto">
+                    醫美線上簡易諮詢系統<br>
+                    為您量身分析專屬的美學療程與專業衛教建議
+                </p>
+            </div>
+
+            <!-- 3秒自動跳轉進度條 -->
+            <div class="max-w-xs mx-auto pt-4 space-y-2.5">
+                <div class="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-slatebrand-700">
+                    <i class="ph ph-clock-countdown text-champagne-600 text-base"></i>
+                    <span><strong id="splash-countdown" class="text-sage-700 text-base">3</strong> 秒後自動進入診斷頁面...</span>
+                </div>
+
+                <div class="w-full h-2 bg-champagne-200/80 rounded-full overflow-hidden shadow-inner">
+                    <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-sage-500 to-champagne-500 rounded-full animate-splash-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部品牌版權與聲明 -->
+        <p class="relative z-10 text-[11px] sm:text-xs text-slatebrand-700/80 text-center">
+            LUMIÈRE MEDICAL AESTHETICS &bull; 術前自我評估與衛教輔助系統
+        </p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 診斷主畫面容器 (預設隱藏，3秒後顯示)        -->
+    <!-- ========================================== -->
+    <div id="app-shell" class="hidden opacity-0 transition-opacity duration-500 flex-col min-h-screen pb-24 md:pb-0">
+
+    <!-- 頂部醫療衛教免責聲明 -->
+    <div class="bg-slatebrand-800 text-champagne-100 text-[11px] sm:text-sm py-2 px-3 sm:px-4 text-center tracking-wide">
+        <div class="max-w-7xl mx-auto flex items-center justify-center gap-1.5 sm:gap-2">
+            <i class="ph-fill ph-info text-champagne-400 text-sm sm:text-base shrink-0"></i>
+            <span>本系統僅供衛教與初步諮詢參考，實際療程規劃仍須由專業醫師現場評估診斷。</span>
+        </div>
+    </div>
+
+    <!-- 導覽列 (桌面版完整導覽 + 手機版精簡 App 頂欄) -->
+    <header class="glass-header sticky top-0 z-40 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between py-3 sm:py-3.5 gap-3">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer" onclick="showSplashHome()">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-sage-500 to-sage-700 flex items-center justify-center text-white shadow-soft shrink-0">
+                        <i class="ph-light ph-sparkle text-xl sm:text-2xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-xl font-bold tracking-tight text-slatebrand-900">LUMIÈRE 美學智庫</h1>
+                            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-sage-100 text-sage-700 border border-sage-200">WEB APP</span>
+                        </div>
+                        <p class="text-[10px] sm:text-[11px] text-sage-600 font-medium tracking-widest uppercase">Medical Aesthetics Consultation</p>
+                    </div>
+                </div>
+
+                <!-- 手機版右上角快速操作 (一鍵重設 / 安裝提示) -->
+                <div class="flex md:hidden items-center gap-2">
+                    <button onclick="showInstallGuide()" aria-label="加到主畫面說明" class="p-2.5 rounded-xl bg-champagne-100/90 text-slatebrand-800 border border-champagne-200 tap-scale">
+                        <i class="ph ph-device-mobile text-lg text-champagne-600"></i>
+                    </button>
+                </div>
+
+                <!-- 桌面版 Navigation Tabs -->
+                <nav class="hidden md:flex items-center bg-champagne-100/80 p-1 rounded-2xl border border-champagne-200/80">
+                    <button id="nav-wizard" onclick="switchTab('wizard')" class="nav-btn flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap bg-white text-slatebrand-900 shadow-sm">
+                        <i class="ph ph-magic-wand text-champagne-600 text-lg"></i>
+                        <span>智慧症狀諮詢</span>
+                    </button>
+                    <button id="nav-encyclopedia" onclick="switchTab('encyclopedia')" class="nav-btn flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slatebrand-700 hover:text-slatebrand-900">
+                        <i class="ph ph-book-open-text text-champagne-600 text-lg"></i>
+                        <span>療程百科全書</span>
+                    </button>
+                    <button id="nav-compare" onclick="switchTab('compare')" class="nav-btn flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slatebrand-700 hover:text-slatebrand-900">
+                        <i class="ph ph-scales text-champagne-600 text-lg"></i>
+                        <span>療程對比工作台</span>
+                        <span id="desktop-compare-badge" class="ml-0.5 px-2 py-0.5 text-xs font-bold rounded-full bg-champagne-500 text-white">0</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8">
+
+        <!-- ========================================== -->
+        <!-- 模組一：智慧症狀諮詢互動評估精靈           -->
+        <!-- ========================================== -->
+        <section id="view-wizard" class="fade-in space-y-5 sm:space-y-6">
+            
+            <!-- 頂部引導橫幅 + RWD 步驟進度條 -->
+            <div class="glass-card rounded-3xl p-5 sm:p-8 shadow-glass relative overflow-hidden space-y-5">
+                <div class="absolute right-0 top-0 w-64 h-64 bg-champagne-200/30 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+                <div class="relative z-10 max-w-3xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-champagne-100 text-champagne-600 text-xs font-semibold mb-2.5 border border-champagne-200">
+                        <i class="ph-fill ph-stethoscope"></i> 個人化醫美需求評估精靈
+                    </span>
+                    <h2 class="text-xl sm:text-3xl font-bold text-slatebrand-900 tracking-tight mb-2">探索最適合您的精準美學方案</h2>
+                    <p class="text-xs sm:text-base text-slatebrand-700 leading-relaxed">
+                        請依序勾選您目前在意的肌膚或輪廓困擾與恢復期偏好，系統將根據專業醫美知識庫，為您分析適合的治療方向、作用原理與術前注意事項。
+                    </p>
+                </div>
+
+                <!-- 互動進度指示列 (支援手機與電腦快速定位步驟) -->
+                <div class="relative z-10 grid grid-cols-4 gap-1.5 sm:gap-3 pt-2 border-t border-champagne-200/60">
+                    <button type="button" onclick="scrollToSection('step1-card')" class="text-left p-2 sm:p-3 rounded-2xl bg-sage-50 border border-sage-200 hover:bg-sage-100 transition tap-scale">
+                        <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-sage-700">
+                            <span>STEP 1</span>
+                            <span id="progress-cat-count" class="px-1.5 py-0.5 rounded bg-sage-600 text-white text-[10px]">0 類</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-slatebrand-900 mt-0.5 truncate">選困擾類別</div>
+                    </button>
+                    <button type="button" onclick="scrollToSection('step2-container')" class="text-left p-2 sm:p-3 rounded-2xl bg-white/90 border border-champagne-200 hover:bg-champagne-50 transition tap-scale">
+                        <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-champagne-600">
+                            <span>STEP 2</span>
+                            <span id="progress-sub-count" class="px-1.5 py-0.5 rounded bg-champagne-500 text-white text-[10px]">0 項</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-slatebrand-900 mt-0.5 truncate">勾具體細項</div>
+                    </button>
+                    <button type="button" onclick="scrollToSection('step3-card')" class="text-left p-2 sm:p-3 rounded-2xl bg-white/90 border border-champagne-200 hover:bg-champagne-50 transition tap-scale">
+                        <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-champagne-600">
+                            <span>STEP 3</span>
+                            <span class="text-[10px] text-slate-400">選填</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-slatebrand-900 mt-0.5 truncate">恢復期偏好</div>
+                    </button>
+                    <button type="button" onclick="generateReport()" class="text-left p-2 sm:p-3 rounded-2xl bg-slatebrand-800 text-white hover:bg-slatebrand-700 transition tap-scale">
+                        <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-champagne-300">
+                            <span>STEP 4</span>
+                            <i class="ph-fill ph-sparkle"></i>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold mt-0.5 truncate">產出報告</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 步驟一：選擇困擾類別（可複選） -->
+            <div id="step1-card" class="glass-card rounded-3xl p-5 sm:p-8 shadow-glass space-y-4 sm:space-y-5 scroll-mt-20">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-champagne-200/70 pb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-full bg-slatebrand-800 text-white font-bold text-sm flex items-center justify-center shrink-0">1</span>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slatebrand-900">選擇困擾類別 <span class="text-xs font-normal text-champagne-600 ml-1">（可複選）</span></h3>
+                            <p class="text-xs text-slatebrand-700">點擊下方大類卡片，系統將為您展開對應的細項症狀</p>
+                        </div>
+                    </div>
+                    <button onclick="resetWizard()" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-medium text-slatebrand-700 hover:text-champagne-600 px-3.5 py-2 rounded-xl bg-champagne-50 border border-champagne-200 transition tap-scale">
+                        <i class="ph ph-arrow-counter-clockwise"></i> 清除重選
+                    </button>
+                </div>
+
+                <div id="category-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-3.5">
+                    <!-- JS 動態渲染 7 大類 -->
+                </div>
+            </div>
+
+            <!-- 步驟二：勾選具體細項症狀（動態展開） -->
+            <div id="step2-container" class="glass-card rounded-3xl p-5 sm:p-8 shadow-glass space-y-4 sm:space-y-5 transition-all scroll-mt-20">
+                <div class="flex items-center gap-3 border-b border-champagne-200/70 pb-4">
+                    <span class="w-8 h-8 rounded-full bg-slatebrand-800 text-white font-bold text-sm flex items-center justify-center shrink-0">2</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slatebrand-900">勾選具體細項症狀 <span class="text-xs font-normal text-champagne-600 ml-1">（精準鎖定改善重點）</span></h3>
+                        <p class="text-xs text-slatebrand-700">請點選符合您目前狀況的具體問題，讓推薦分析更貼近需求</p>
+                    </div>
+                </div>
+
+                <div id="subsymptom-container" class="space-y-4">
+                    <div class="text-center py-8 px-4 rounded-2xl bg-champagne-50/70 border border-dashed border-champagne-300 text-slatebrand-700 text-sm">
+                        <i class="ph ph-hand-pointing text-2xl text-champagne-500 mb-1 block"></i>
+                        請先於上方「步驟一」點選至少一個困擾類別
+                    </div>
+                </div>
+            </div>
+
+            <!-- 步驟三：個人偏好與考量篩選（選填） -->
+            <div id="step3-card" class="glass-card rounded-3xl p-5 sm:p-8 shadow-glass space-y-5 sm:space-y-6 scroll-mt-20">
+                <div class="flex items-center gap-3 border-b border-champagne-200/70 pb-4">
+                    <span class="w-8 h-8 rounded-full bg-slatebrand-800 text-white font-bold text-sm flex items-center justify-center shrink-0">3</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slatebrand-900">個人偏好與考量篩選 <span class="text-xs font-normal text-slatebrand-700 ml-1">（選填）</span></h3>
+                        <p class="text-xs text-slatebrand-700">設定您對恢復期、見效速度與療程形式的期待</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+                    <!-- 恢復期接受度 -->
+                    <div class="space-y-2.5">
+                        <label class="text-sm font-semibold text-slatebrand-800 flex items-center gap-1.5">
+                            <i class="ph ph-calendar-check text-champagne-600"></i> 恢復期接受度
+                        </label>
+                        <div class="flex flex-col gap-2" id="pref-downtime">
+                            <button type="button" data-val="any" onclick="setPreference('downtime', 'any')" class="pref-btn active text-left px-3.5 py-3 rounded-xl text-xs sm:text-sm border transition flex items-center justify-between tap-scale">
+                                <span>不限（依效果優先考量）</span>
+                                <i class="ph-fill ph-check-circle text-champagne-600"></i>
+                            </button>
+                            <button type="button" data-val="none" onclick="setPreference('downtime', 'none')" class="pref-btn text-left px-3.5 py-3 rounded-xl text-xs sm:text-sm border transition flex items-center justify-between tap-scale">
+                                <span>希望無恢復期（可立即上妝見人）</span>
+                                <i class="ph ph-circle text-champagne-300"></i>
+                            </button>
+                            <button type="button" data-val="short" onclick="setPreference('downtime', 'short')" class="pref-btn text-left px-3.5 py-3 rounded-xl text-xs sm:text-sm border transition flex items-center justify-between tap-scale">
+                                <span>可接受短暫恢復期（1~3天泛紅結痂）</span>
+                                <i class="ph ph-circle text-champagne-300"></i>
+                            </button>
+                            <button type="button" data-val="medium" onclick="setPreference('downtime', 'medium')" class="pref-btn text-left px-3.5 py-3 rounded-xl text-xs sm:text-sm border transition flex items-center justify-between tap-scale">
+                                <span>可接受微創恢復期（1~2週腫脹瘀青）</span>
+                                <i class="ph ph-circle text-champagne-300"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 見效速度偏好 -->
+                    <div class="space-y-2.5">
+                        <label class="text-sm font-semibold text-slatebrand-800 flex items-center gap-1.5">
+                            <i class="ph ph-lightning text-champagne-600"></i> 見效速度偏好
+                        </label>
+                        <div class="flex flex-col gap-2" id="pref-speed">
+                            <button type="button" data-val="any" onclick="setPreference('speed', 'any')" class="pref-btn active text-left px-3.5 py-3 rounded-xl text-xs sm:text-sm border transition flex items-center justify-between tap-scale">
+                                <span>不限</span>
+                                <i class="ph-fill ph-check-circle text-champagne-600"></i>
+                            </button>
+                            <button type="button" data-val="immediate" onclick="setPreference('speed', 'immediate')" class="pref-btn text-left px-3.5 py-3 rounded-xl text-xs sm:text-sm border transition flex items-center justify-between tap-scale">
+                                <span>希望立即見效（當下或數日內有感）</span>
+                                <i class="ph ph-circle text-champagne-300"></i>
+                            </button>
+                            <button type="button" data-val="gradual" onclick="setPreference('speed', 'gradual')" class="pref-btn text-left px-3.5 py-3 rounded-xl text-xs sm:text-sm border transition flex items-center justify-between tap-scale">
+                                <span>漸進自然改善（數週至數月自體修復）</span>
+                                <i class="ph ph-circle text-champagne-300"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 療程類型偏好 -->
+                    <div class="space-y-2.5">
+                        <label class="text-sm font-semibold text-slatebrand-800 flex items-center gap-1.5">
+                            <i class="ph ph-sliders-horizontal text-champagne-600"></i> 療程類型偏好
+                        </label>
+                        <div class="flex flex-col gap-2" id="pref-type">
+                            <button type="button" data-val="any" onclick="setPreference('type', 'any')" class="pref-btn active text-left px-3.5 py-3 rounded-xl text-xs sm:text-sm border transition flex items-center justify-between tap-scale">
+                                <span>不限（綜合評估最佳解方）</span>
+                                <i class="ph-fill ph-check-circle text-champagne-600"></i>
+                            </button>
+                            <button type="button" data-val="non-invasive" onclick="setPreference('type', 'non-invasive')" class="pref-btn text-left px-3.5 py-3 rounded-xl text-xs sm:text-sm border transition flex items-center justify-between tap-scale">
+                                <span>非侵入式儀器（光電雷射 / 緊緻體雕）</span>
+                                <i class="ph ph-circle text-champagne-300"></i>
+                            </button>
+                            <button type="button" data-val="injection" onclick="setPreference('type', 'injection')" class="pref-btn text-left px-3.5 py-3 rounded-xl text-xs sm:text-sm border transition flex items-center justify-between tap-scale">
+                                <span>注射微整形（針劑填補 / 肉毒 / 埋線）</span>
+                                <i class="ph ph-circle text-champagne-300"></i>
+                            </button>
+                            <button type="button" data-val="skincare" onclick="setPreference('type', 'skincare')" class="pref-btn text-left px-3.5 py-3 rounded-xl text-xs sm:text-sm border transition flex items-center justify-between tap-scale">
+                                <span>溫和護膚煥膚（水飛梭 / 酸類煥膚）</span>
+                                <i class="ph ph-circle text-champagne-300"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 生成報告按鈕 -->
+                <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="generateReport()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-slatebrand-800 to-slatebrand-900 hover:from-champagne-600 hover:to-champagne-500 text-white font-semibold text-sm sm:text-base shadow-soft transition-all flex items-center justify-center gap-2.5 cursor-pointer tap-scale">
+                        <i class="ph-fill ph-sparkle text-champagne-300 text-lg"></i>
+                        <span>生成專屬諮詢建議報告</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 即時生成「專屬諮詢建議報告」區塊 -->
+            <div id="report-section" class="hidden fade-in space-y-6 pt-2 scroll-mt-20">
+                <div class="glass-card rounded-3xl p-5 sm:p-8 shadow-glass border-2 border-sage-300/80 space-y-5 sm:space-y-6">
+                    <!-- 報告標頭與操作按鈕 -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-champagne-200 pb-5">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-600 text-white text-xs font-semibold mb-2">
+                                <i class="ph-fill ph-file-text"></i> 專屬圖文諮詢建議書
+                            </div>
+                            <h3 class="text-lg sm:text-2xl font-bold text-slatebrand-900">為您推薦的個人化治療方案與完整介紹</h3>
+                            <p id="report-summary-text" class="text-xs sm:text-sm text-slatebrand-700 mt-1"></p>
+                        </div>
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                            <button onclick="toggleAllReportDetails(true)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 text-xs font-semibold border border-sage-200 transition tap-scale">
+                                <i class="ph ph-arrows-out-simple text-sm"></i>
+                                <span>全部展開介紹</span>
+                            </button>
+                            <button onclick="toggleAllReportDetails(false)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slatebrand-700 text-xs font-semibold border border-slate-200 transition tap-scale">
+                                <i class="ph ph-arrows-in-simple text-sm"></i>
+                                <span>全部收合</span>
+                            </button>
+                            <button onclick="copyReportToClipboard()" class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-slatebrand-900 text-xs font-semibold border border-champagne-300 transition tap-scale">
+                                <i class="ph ph-copy text-sm text-champagne-600"></i>
+                                <span>複製完整諮詢建議書</span>
+                            </button>
+                            <button onclick="switchTab('compare')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white hover:bg-champagne-50 text-slatebrand-800 text-xs font-semibold border border-champagne-200 transition tap-scale">
+                                <i class="ph ph-scales text-sm text-champagne-600"></i>
+                                <span>對比 (<span class="compare-count-inline">0</span>/3)</span>
+                            </button>
+                            <button onclick="resetWizard()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slatebrand-800 hover:bg-slatebrand-700 text-white text-xs font-semibold transition tap-scale">
+                                <i class="ph ph-arrows-clockwise text-sm"></i>
+                                <span>重新評估</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 已選條件摘要標籤 -->
+                    <div id="report-selected-tags" class="flex flex-wrap gap-2 bg-sage-50/80 p-3.5 rounded-2xl border border-sage-200/70">
+                        <!-- JS 動態填入 -->
+                    </div>
+
+                    <!-- 推薦療程圖文卡片列表 -->
+                    <div id="report-recommendations" class="grid grid-cols-1 gap-5 sm:gap-6">
+                        <!-- JS 動態渲染推薦圖文卡片 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 模組二：療程百科全書四大分類瀏覽庫         -->
+        <!-- ========================================== -->
+        <section id="view-encyclopedia" class="hidden fade-in space-y-5 sm:space-y-6">
+            
+            <!-- 搜尋與篩選控制列 -->
+            <div class="glass-card rounded-3xl p-5 sm:p-8 shadow-glass space-y-4 sm:space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slatebrand-900">醫美療程完整百科全書</h2>
+                        <p class="text-xs sm:text-sm text-slatebrand-700 mt-1">完整收錄 4 大類、共 15 項主流醫美療程之作用原理、適用症狀與優缺點解析</p>
+                    </div>
+                    <!-- 搜尋輸入框 -->
+                    <div class="relative w-full md:w-80">
+                        <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-champagne-600 text-lg"></i>
+                        <input type="text" id="encyclopedia-search" oninput="renderEncyclopedia()" placeholder="搜尋療程名稱、原理或症狀..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border border-champagne-200 text-sm text-slatebrand-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-champagne-400">
+                    </div>
+                </div>
+
+                <!-- 分類篩選標籤 (手機可水平滑動) -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1" id="encyclopedia-filters">
+                    <button onclick="setEncyclopediaCategory('all')" data-cat="all" class="enc-filter-btn active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slatebrand-800 text-white tap-scale">
+                        全部療程 (15)
+                    </button>
+                    <button onclick="setEncyclopediaCategory('1. 光電／能量療程')" data-cat="1. 光電／能量療程" class="enc-filter-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-slatebrand-700 border border-champagne-200 hover:bg-champagne-50 tap-scale">
+                        1. 光電／能量療程 (5)
+                    </button>
+                    <button onclick="setEncyclopediaCategory('2. 注射／微整形療程')" data-cat="2. 注射／微整形療程" class="enc-filter-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-slatebrand-700 border border-champagne-200 hover:bg-champagne-50 tap-scale">
+                        2. 注射／微整形療程 (4)
+                    </button>
+                    <button onclick="setEncyclopediaCategory('3. 醫美護膚／煥膚')" data-cat="3. 醫美護膚／煥膚" class="enc-filter-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-slatebrand-700 border border-champagne-200 hover:bg-champagne-50 tap-scale">
+                        3. 醫美護膚／煥膚 (2)
+                    </button>
+                    <button onclick="setEncyclopediaCategory('4. 非雷射「緊緻／體雕能量儀器」')" data-cat="4. 非雷射「緊緻／體雕能量儀器」" class="enc-filter-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-slatebrand-700 border border-champagne-200 hover:bg-champagne-50 tap-scale">
+                        4. 非雷射緊緻／體雕儀器 (4)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 療程卡片網格 -->
+            <div id="encyclopedia-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+                <!-- JS 動態渲染 15 項完整療程 -->
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 模組三：療程對比工作台                     -->
+        <!-- ========================================== -->
+        <section id="view-compare" class="hidden fade-in space-y-5 sm:space-y-6">
+            <div class="glass-card rounded-3xl p-5 sm:p-8 shadow-glass space-y-5 sm:space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-champagne-200 pb-5">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slatebrand-900 flex items-center gap-2">
+                            <i class="ph-fill ph-scales text-champagne-600"></i> 療程橫向對比工作台
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slatebrand-700 mt-1">最多可同時勾選 3 項療程進行並排比較（行動版支援無橫向捲軸卡片對照視圖）</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="clearCompare()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-slatebrand-800 text-xs sm:text-sm font-semibold border border-champagne-300 transition tap-scale">
+                            清空清單
+                        </button>
+                        <button onclick="switchTab('encyclopedia')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slatebrand-800 hover:bg-slatebrand-700 text-white text-xs sm:text-sm font-semibold transition tap-scale">
+                            + 前往百科挑選
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 快速加入下拉選單 -->
+                <div class="bg-champagne-50/80 p-3.5 sm:p-4 rounded-2xl border border-champagne-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
+                    <span class="text-xs sm:text-sm font-semibold text-slatebrand-800 shrink-0">快速新增療程比較：</span>
+                    <select id="quick-add-select" class="flex-grow px-3.5 py-2.5 rounded-xl bg-white border border-champagne-300 text-sm text-slatebrand-900 focus:outline-none focus:ring-2 focus:ring-champagne-400">
+                        <option value="">-- 請選擇欲加入比較的療程 --</option>
+                    </select>
+                    <button onclick="quickAddCompare()" class="px-5 py-2.5 rounded-xl bg-champagne-500 hover:bg-champagne-600 text-white text-sm font-semibold transition shrink-0 tap-scale">
+                        加入對比
+                    </button>
+                </div>
+
+                <!-- 比較容器（手機版自適應堆疊卡片 + 桌面版橫向對照表） -->
+                <div id="compare-table-container">
+                    <!-- JS 動態渲染 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 手機版浮動快速操作列 (僅在諮詢分頁且有選擇類別時顯示於底部導覽上方) -->
+    <div id="mobile-floating-bar" class="md:hidden fixed bottom-[68px] left-3 right-3 z-30 hidden transition-all duration-300">
+        <div class="bg-slatebrand-900/95 backdrop-blur-md text-white px-4 py-2.5 rounded-2xl shadow-xl border border-champagne-500/40 flex items-center justify-between gap-3">
+            <div class="text-xs">
+                <span class="text-champagne-300 font-bold" id="mobile-float-summary">已選 0 類困擾</span>
+                <p class="text-[11px] text-slate-300 truncate max-w-[170px]" id="mobile-float-sub">點擊右側立即分析療程</p>
+            </div>
+            <button onclick="generateReport()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-champagne-500 to-champagne-600 text-white text-xs font-bold shadow flex items-center gap-1.5 shrink-0 tap-scale">
+                <i class="ph-fill ph-sparkle"></i>
+                <span>生成報告</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 手機版 Web App 底部固定導覽列 (Bottom App Tab Bar) -->
+    <nav aria-label="行動版主導覽" class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-bottom-nav pb-safe">
+        <div class="grid grid-cols-3 h-16">
+            <button id="mnav-wizard" onclick="switchTab('wizard')" class="mnav-btn flex flex-col items-center justify-center gap-1 text-slatebrand-900 font-bold transition tap-scale">
+                <i class="ph-fill ph-magic-wand text-xl text-champagne-600"></i>
+                <span class="text-[11px]">智慧諮詢</span>
+            </button>
+            <button id="mnav-encyclopedia" onclick="switchTab('encyclopedia')" class="mnav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium transition tap-scale">
+                <i class="ph ph-book-open-text text-xl"></i>
+                <span class="text-[11px]">療程百科</span>
+            </button>
+            <button id="mnav-compare" onclick="switchTab('compare')" class="mnav-btn relative flex flex-col items-center justify-center gap-1 text-slate-500 font-medium transition tap-scale">
+                <div class="relative">
+                    <i class="ph ph-scales text-xl"></i>
+                    <span id="mobile-compare-badge" class="absolute -top-1.5 -right-3 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-champagne-500 text-white">0</span>
+                </div>
+                <span class="text-[11px]">對比工作台</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 浮動 Toast 提示訊息框 (替代 alert，手機端避開底部導覽列) -->
+    <div id="toast-box" class="fixed bottom-24 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex justify-center md:justify-end">
+        <div class="bg-slatebrand-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-champagne-500/40 flex items-center gap-2.5 text-xs sm:text-sm max-w-md">
+            <i id="toast-icon" class="ph-fill ph-check-circle text-champagne-400 text-lg shrink-0"></i>
+            <span id="toast-message">訊息提示</span>
+        </div>
+    </div>
+
+    <!-- 療程完整圖文詳情彈窗 (Modal - RWD 手機底部抽屜式 / 桌面居中) -->
+    <div id="treatment-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-slatebrand-900/60 backdrop-blur-sm fade-in" onclick="if(event.target===this) closeTreatmentModal()">
+        <div class="bg-ivory w-full sm:max-w-4xl max-h-[88vh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-champagne-300 overflow-hidden flex flex-col pb-safe">
+            <div class="px-5 sm:px-6 py-4 bg-white border-b border-champagne-200 flex items-center justify-between gap-4">
+                <div>
+                    <span id="modal-category" class="inline-block px-2.5 py-0.5 rounded-lg bg-sage-100 text-sage-700 text-xs font-semibold mb-1"></span>
+                    <h3 id="modal-title" class="text-lg sm:text-xl font-bold text-slatebrand-900"></h3>
+                </div>
+                <button onclick="closeTreatmentModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slatebrand-800 flex items-center justify-center transition shrink-0">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-5 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5">
+                <!-- JS 動態填入 -->
+            </div>
+            <div class="px-5 sm:px-6 py-3.5 bg-white border-t border-champagne-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <span class="text-[11px] sm:text-xs text-slatebrand-700">※ 實際施作發數、劑量與次數需經醫師現場評估</span>
+                <div class="flex items-center justify-end gap-2">
+                    <button id="modal-compare-btn" class="px-4 py-2.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5"></button>
+                    <button onclick="closeTreatmentModal()" class="px-5 py-2.5 rounded-xl bg-slatebrand-800 text-white text-xs font-semibold hover:bg-slatebrand-700 transition">關閉視窗</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部免責聲明 -->
+    <footer class="mt-8 sm:mt-12 border-t border-champagne-200 bg-white/70 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center space-y-2">
+            <p class="text-xs sm:text-sm font-medium text-slatebrand-800">
+                本系統僅供衛教與初步諮詢參考，實際療程規劃仍須由專業醫師現場評估診斷。
+            </p>
+            <p class="text-[11px] text-slatebrand-700/70">
+                LUMIÈRE MEDICAL AESTHETICS RWD WEB APP &bull; 專業醫美衛教資訊整合平台
+            </p>
+        </div>
+    </footer>
+
+    </div><!-- 結束 #app-shell -->
+
+    <!-- ========================================== -->
+    <!-- JavaScript 核心資料與互動邏輯              -->
+    <!-- ========================================== -->
+    <script>
+        // 0. 專屬醫療美學 SVG 向量原理示意圖產生器（15 項療程皆具備客製皮層與作用機制圖解）
+        function getTreatmentIllustration(id) {
+            const baseSkin = `
+                <defs>
+                    <linearGradient id="epidermisGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#FCE7D8"/><stop offset="100%" stop-color="#F6D7C3"/>
+                    </linearGradient>
+                    <linearGradient id="dermisGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#F3C5B4"/><stop offset="100%" stop-color="#E7A792"/>
+                    </linearGradient>
+                    <linearGradient id="fatGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#FBE6A2"/><stop offset="100%" stop-color="#F5D07A"/>
+                    </linearGradient>
+                    <linearGradient id="smasGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#C88A7E"/><stop offset="100%" stop-color="#A66559"/>
+                    </linearGradient>
+                </defs>
+                <!-- 皮膚四層結構基底 -->
+                <rect x="20" y="72" width="380" height="28" rx="4" fill="url(#epidermisGrad)"/>
+                <text x="28" y="90" font-size="10" fill="#7C4A32" font-weight="600">表皮層</text>
+                <rect x="20" y="100" width="380" height="48" rx="4" fill="url(#dermisGrad)"/>
+                <text x="28" y="128" font-size="10" fill="#6E352C" font-weight="600">真皮層</text>
+                <rect x="20" y="148" width="380" height="42" rx="4" fill="url(#fatGrad)"/>
+                <text x="28" y="173" font-size="10" fill="#785311" font-weight="600">皮下脂肪</text>
+                <rect x="20" y="190" width="380" height="32" rx="4" fill="url(#smasGrad)"/>
+                <text x="28" y="210" font-size="10" fill="#FFFFFF" font-weight="600">SMAS筋膜/肌肉層</text>
+            `;
+
+            const diagrams = {
+                pico: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <!-- 皮秒探頭與極短光震波 -->
+                    <rect x="155" y="12" width="110" height="28" rx="6" fill="#334155"/>
+                    <text x="210" y="30" font-size="11" fill="#F5EFE6" text-anchor="middle" font-weight="700">皮秒雷射 + 蜂巢透鏡</text>
+                    <path d="M180,40 L165,112 M210,40 L210,125 M240,40 L255,112" stroke="#D97706" stroke-width="2.5" stroke-dasharray="4 3"/>
+                    <!-- 黑色素粉塵化 -->
+                    <circle cx="165" cy="88" r="7" fill="#3E2723" opacity="0.35"/>
+                    <circle cx="161" cy="85" r="2" fill="#3E2723"/><circle cx="169" cy="86" r="1.8" fill="#3E2723"/><circle cx="165" cy="92" r="2" fill="#3E2723"/>
+                    <text x="148" y="64" font-size="10" fill="#9A7145" font-weight="700">黑色素震碎粉塵化</text>
+                    <!-- LIOB 微小空泡 -->
+                    <circle cx="210" cy="126" r="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+                    <circle cx="255" cy="118" r="9" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+                    <text x="275" y="132" font-size="10" fill="#6E352C" font-weight="700">LIOB空泡刺激膠原</text>
+                </svg>`,
+                ipl: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <!-- 寬頻脈衝光束 -->
+                    <rect x="140" y="12" width="140" height="28" rx="6" fill="#B88D5E"/>
+                    <text x="210" y="30" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="700">IPL 複合式寬頻光束</text>
+                    <polygon points="150,40 270,40 310,132 110,132" fill="#FDE68A" opacity="0.45"/>
+                    <!-- 淺層斑點 + 微血管血紅素 -->
+                    <ellipse cx="165" cy="86" rx="14" ry="5" fill="#78350F" opacity="0.75"/>
+                    <text x="165" y="64" font-size="10" fill="#78350F" text-anchor="middle" font-weight="700">表皮淺層斑點</text>
+                    <path d="M225,124 Q245,112 265,124 T300,120" stroke="#DC2626" stroke-width="3.5" fill="none"/>
+                    <text x="275" y="142" font-size="10" fill="#B91C1C" text-anchor="middle" font-weight="700">含氧血紅素(退紅)</text>
+                </svg>`,
+                hifu: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <!-- 聚焦超音波 -->
+                    <rect x="150" y="12" width="120" height="28" rx="6" fill="#46685B"/>
+                    <text x="210" y="30" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="700">高強度聚焦超音波</text>
+                    <polygon points="165,40 195,40 180,204" fill="#F59E0B" opacity="0.28"/>
+                    <polygon points="200,40 230,40 215,204" fill="#F59E0B" opacity="0.28"/>
+                    <polygon points="235,40 265,40 250,204" fill="#F59E0B" opacity="0.28"/>
+                    <!-- SMAS 熱凝固點 -->
+                    <circle cx="180" cy="204" r="6.5" fill="#EA580C" stroke="#FFF" stroke-width="1.5"/>
+                    <circle cx="215" cy="204" r="6.5" fill="#EA580C" stroke="#FFF" stroke-width="1.5"/>
+                    <circle cx="250" cy="204" r="6.5" fill="#EA580C" stroke="#FFF" stroke-width="1.5"/>
+                    <path d="M300,204 L300,115 M294,123 L300,113 L306,123" stroke="#355046" stroke-width="2.5" fill="none"/>
+                    <text x="312" y="160" font-size="10" fill="#355046" font-weight="700">SMAS熱凝固點</text>
+                    <text x="312" y="174" font-size="10" fill="#355046" font-weight="700">深層收縮拉提</text>
+                </svg>`,
+                ndyag: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <rect x="145" y="12" width="130" height="28" rx="6" fill="#334155"/>
+                    <text x="210" y="30" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="700">1064nm 淨膚雷射光束</text>
+                    <line x1="185" y1="40" x2="185" y2="128" stroke="#E11D48" stroke-width="3"/>
+                    <line x1="215" y1="40" x2="215" y2="128" stroke="#E11D48" stroke-width="3"/>
+                    <line x1="245" y1="40" x2="245" y2="128" stroke="#E11D48" stroke-width="3"/>
+                    <circle cx="185" cy="90" r="6" fill="#451A03" opacity="0.6"/>
+                    <circle cx="215" cy="118" r="7" fill="#451A03" opacity="0.6"/>
+                    <circle cx="245" cy="124" r="6" fill="#451A03" opacity="0.6"/>
+                    <text x="270" y="114" font-size="10" fill="#881337" font-weight="700">光熱擊碎深淺黑色素</text>
+                    <text x="270" y="128" font-size="10" fill="#6E352C">溫和熱能促微循環</text>
+                </svg>`,
+                pdl: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <rect x="145" y="12" width="130" height="28" rx="6" fill="#D97706"/>
+                    <text x="210" y="30" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="700">585 / 595nm 黃光雷射</text>
+                    <polygon points="180,40 240,40 225,128 195,128" fill="#FACC15" opacity="0.5"/>
+                    <!-- 異常擴張微血管凝結收縮 -->
+                    <path d="M150,125 C175,110 195,138 220,122 C245,108 265,134 290,122" stroke="#DC2626" stroke-width="4" fill="none"/>
+                    <circle cx="210" cy="124" r="14" fill="none" stroke="#B45309" stroke-width="2" stroke-dasharray="3 2"/>
+                    <text x="210" y="144" font-size="10" fill="#991B1B" text-anchor="middle" font-weight="700">含氧血紅素吸收 → 微血管凝結收縮</text>
+                </svg>`,
+                botox: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <!-- 注射針劑至肌肉層 -->
+                    <line x1="210" y1="10" x2="210" y2="205" stroke="#475569" stroke-width="2.5"/>
+                    <rect x="198" y="8" width="24" height="26" rx="3" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/>
+                    <text x="232" y="26" font-size="11" fill="#1E293B" font-weight="700">肉毒桿菌素精準注射</text>
+                    <!-- 神經末梢阻斷乙醯膽鹼 -->
+                    <circle cx="210" cy="205" r="12" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+                    <line x1="196" y1="198" x2="224" y2="212" stroke="#DC2626" stroke-width="2.5"/>
+                    <text x="232" y="204" font-size="10" fill="#FFFFFF" font-weight="700">阻斷乙醯膽鹼釋放</text>
+                    <text x="232" y="217" font-size="9.5" fill="#FEF3C7">過度收縮肌肉放鬆平滑</text>
+                </svg>`,
+                ha: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <!-- 交聯玻尿酸支撐團塊 -->
+                    <line x1="210" y1="12" x2="210" y2="145" stroke="#475569" stroke-width="2.5"/>
+                    <rect x="198" y="8" width="24" height="26" rx="3" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+                    <text x="232" y="26" font-size="11" fill="#0369A1" font-weight="700">交聯玻尿酸填充劑</text>
+                    <ellipse cx="210" cy="152" rx="46" ry="18" fill="#38BDF8" opacity="0.65" stroke="#0284C7" stroke-width="2"/>
+                    <path d="M190,132 L190,108 M210,130 L210,104 M230,132 L230,108" stroke="#0284C7" stroke-width="2.5" fill="none"/>
+                    <text x="210" y="156" font-size="10" fill="#0C4A6E" text-anchor="middle" font-weight="700">高吸水物理支撐・立即澎潤</text>
+                </svg>`,
+                collagen: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <line x1="185" y1="12" x2="185" y2="132" stroke="#475569" stroke-width="2"/>
+                    <text x="200" y="28" font-size="11" fill="#46685B" font-weight="700">PLLA / PDLLA / PCL 微球</text>
+                    <!-- 微球誘發自體膠原網 -->
+                    <circle cx="185" cy="126" r="5" fill="#5C8374"/><circle cx="215" cy="122" r="5" fill="#5C8374"/>
+                    <circle cx="245" cy="130" r="5" fill="#5C8374"/><circle cx="200" cy="138" r="5" fill="#5C8374"/>
+                    <path d="M165,120 Q215,105 265,120 M165,134 Q215,146 265,134" stroke="#15803D" stroke-width="2" fill="none"/>
+                    <text x="275" y="128" font-size="10" fill="#14532D" font-weight="700">刺激纖維母細胞</text>
+                    <text x="275" y="141" font-size="10" fill="#14532D" font-weight="700">漸進生成自體膠原</text>
+                </svg>`,
+                thread: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <text x="210" y="30" font-size="11" fill="#355046" text-anchor="middle" font-weight="700">可吸收帶刺倒鉤線材（PDO / PLLA / PCL）</text>
+                    <!-- 倒鉤線材與向上物理拉力 -->
+                    <path d="M135,172 Q215,165 295,125" stroke="#46685B" stroke-width="3.5" fill="none"/>
+                    <path d="M165,168 L156,160 M195,162 L186,154 M225,154 L216,146 M255,142 L246,134" stroke="#46685B" stroke-width="2.5"/>
+                    <path d="M298,118 L314,108 M304,106 L316,107 L312,118" stroke="#059669" stroke-width="3" fill="none"/>
+                    <text x="320" y="132" font-size="10" fill="#065F46" font-weight="700">倒鉤物理提拉</text>
+                    <text x="320" y="145" font-size="10" fill="#065F46">並刺激膠原緊實</text>
+                </svg>`,
+                hydrafacial: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <!-- 水飛梭螺旋探頭 -->
+                    <rect x="170" y="14" width="80" height="54" rx="8" fill="#0284C7"/>
+                    <text x="210" y="38" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="700">專利螺旋探頭</text>
+                    <text x="210" y="53" font-size="9.5" fill="#E0F2FE" text-anchor="middle">雙向水渦流負壓</text>
+                    <!-- 吸出粉刺 + 導入保濕精華 -->
+                    <path d="M192,86 C182,76 196,70 192,62" stroke="#D97706" stroke-width="2.5" fill="none"/>
+                    <text x="142" y="56" font-size="10" fill="#B45309" font-weight="700">吸除老廢角質粉刺</text>
+                    <path d="M228,62 C238,72 224,78 228,88" stroke="#38BDF8" stroke-width="2.5" fill="none"/>
+                    <text x="260" y="56" font-size="10" fill="#0369A1" font-weight="700">同步導入保濕精華</text>
+                </svg>`,
+                acid: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <text x="210" y="30" font-size="11" fill="#9A7145" text-anchor="middle" font-weight="700">杏仁酸 / 果酸 / 水楊酸 滲透代謝</text>
+                    <!-- 酸類分子滲透角質與毛孔 -->
+                    <circle cx="165" cy="54" r="6" fill="#F59E0B"/><circle cx="210" cy="50" r="6" fill="#F59E0B"/><circle cx="255" cy="54" r="6" fill="#F59E0B"/>
+                    <path d="M165,62 L165,86 M210,58 L210,115 M255,62 L255,86" stroke="#D97706" stroke-width="2" stroke-dasharray="3 2"/>
+                    <path d="M198,72 L204,122 L216,122 L222,72" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+                    <text x="210" y="138" font-size="10" fill="#92400E" text-anchor="middle" font-weight="700">鬆解老廢角質連結・親脂深入毛孔控油</text>
+                </svg>`,
+                dermapen: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <rect x="160" y="12" width="100" height="32" rx="6" fill="#475569"/>
+                    <text x="210" y="32" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="700">高速垂直微針頭</text>
+                    <!-- 微米級細小通道 -->
+                    <line x1="175" y1="44" x2="175" y2="124" stroke="#334155" stroke-width="1.8"/>
+                    <line x1="195" y1="44" x2="195" y2="124" stroke="#334155" stroke-width="1.8"/>
+                    <line x1="215" y1="44" x2="215" y2="124" stroke="#334155" stroke-width="1.8"/>
+                    <line x1="235" y1="44" x2="235" y2="124" stroke="#334155" stroke-width="1.8"/>
+                    <text x="210" y="142" font-size="10" fill="#334155" text-anchor="middle" font-weight="700">物理微創通道啟動修復・真皮膠原新生(無熱傷害)</text>
+                </svg>`,
+                onda: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <rect x="145" y="12" width="130" height="32" rx="6" fill="#0F766E"/>
+                    <text x="210" y="32" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="700">ONDA 2.45GHz 超微波</text>
+                    <!-- 表皮冷卻 + 深入3~7mm脂肪層 -->
+                    <rect x="145" y="64" width="130" height="8" rx="4" fill="#38BDF8"/>
+                    <text x="285" y="68" font-size="9.5" fill="#0369A1" font-weight="700">探頭冷卻保護表皮</text>
+                    <path d="M175,72 Q210,168 245,72" fill="#F97316" opacity="0.35"/>
+                    <circle cx="195" cy="166" r="7" fill="#EA580C"/><circle cx="225" cy="166" r="7" fill="#EA580C"/>
+                    <text x="210" y="185" font-size="10" fill="#9A3412" text-anchor="middle" font-weight="700">深入 3~7mm 使脂肪細胞凋亡並緊緻真皮</text>
+                </svg>`,
+                coolsculpting: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <!-- 真空吸力低溫冷卻探頭 -->
+                    <path d="M155,58 L155,20 L265,20 L265,58" fill="#0284C7" opacity="0.85"/>
+                    <text x="210" y="42" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="700">真空吸力低溫冷卻探頭</text>
+                    <!-- 脂肪結晶化凋亡 -->
+                    <polygon points="190,158 196,168 190,178 184,168" fill="#0284C7"/>
+                    <polygon points="215,158 221,168 215,178 209,168" fill="#0284C7"/>
+                    <polygon points="240,158 246,168 240,178 234,168" fill="#0284C7"/>
+                    <text x="215" y="186" font-size="10" fill="#075985" text-anchor="middle" font-weight="700">低溫使脂肪細胞結晶凋亡 → 淋巴自然代謝</text>
+                </svg>`,
+                ultherapy: `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}
+                    <rect x="135" y="10" width="150" height="32" rx="6" fill="#1E293B"/>
+                    <text x="210" y="25" font-size="10.5" fill="#F5EFE6" text-anchor="middle" font-weight="700">美音 Ultherapy + DeepSEE</text>
+                    <text x="210" y="37" font-size="9" fill="#CFA87E" text-anchor="middle">即時超音波影像透視定位</text>
+                    <!-- 1.5 / 3.0 / 4.5mm 分層聚焦 -->
+                    <line x1="175" y1="42" x2="175" y2="95" stroke="#D97706" stroke-width="2" stroke-dasharray="3 2"/>
+                    <circle cx="175" cy="95" r="5" fill="#EA580C"/>
+                    <line x1="210" y1="42" x2="210" y2="132" stroke="#D97706" stroke-width="2" stroke-dasharray="3 2"/>
+                    <circle cx="210" cy="132" r="5.5" fill="#EA580C"/>
+                    <line x1="245" y1="42" x2="245" y2="204" stroke="#D97706" stroke-width="2.5"/>
+                    <circle cx="245" cy="204" r="7" fill="#DC2626" stroke="#FFF" stroke-width="1.5"/>
+                    <text x="260" y="208" font-size="10" fill="#FFFFFF" font-weight="700">4.5mm SMAS筋膜 60~70°C精準聚焦</text>
+                </svg>`
+            };
+
+            return diagrams[id] || `<svg viewBox="0 0 420 240" class="w-full h-full">${baseSkin}</svg>`;
+        }
+
+        // ==========================================
+        // 首頁 3 秒自動倒數跳轉控制邏輯
+        // ==========================================
+        let splashTimer = null;
+        let splashRemaining = 3;
+
+        function startSplashCountdown() {
+            const splashEl = document.getElementById('splash-home');
+            const barEl = document.getElementById('splash-progress-bar');
+            const countEl = document.getElementById('splash-countdown');
+            if (!splashEl) return;
+
+            splashRemaining = 3;
+            if (countEl) countEl.textContent = splashRemaining;
+
+            // 重啟動畫進度條
+            if (barEl) {
+                barEl.classList.remove('animate-splash-bar');
+                void barEl.offsetWidth;
+                barEl.classList.add('animate-splash-bar');
+            }
+
+            clearInterval(splashTimer);
+            splashTimer = setInterval(() => {
+                splashRemaining -= 1;
+                if (countEl && splashRemaining >= 0) {
+                    countEl.textContent = splashRemaining;
+                }
+                if (splashRemaining <= 0) {
+                    clearInterval(splashTimer);
+                    enterMainApp();
+                }
+            }, 1000);
+        }
+
+        function enterMainApp() {
+            clearInterval(splashTimer);
+            const splashEl = document.getElementById('splash-home');
+            const appShell = document.getElementById('app-shell');
+            
+            if (appShell) {
+                appShell.classList.remove('hidden');
+                appShell.classList.add('flex');
+                requestAnimationFrame(() => {
+                    appShell.classList.remove('opacity-0');
+                });
+            }
+            document.body.classList.remove('overflow-hidden');
+
+            if (splashEl) {
+                splashEl.classList.add('splash-fade-out');
+                setTimeout(() => {
+                    splashEl.classList.add('hidden');
+                }, 700);
+            }
+        }
+
+        function showSplashHome() {
+            const splashEl = document.getElementById('splash-home');
+            const appShell = document.getElementById('app-shell');
+            if (!splashEl) return;
+
+            document.body.classList.add('overflow-hidden');
+            if (appShell) {
+                appShell.classList.add('opacity-0', 'hidden');
+                appShell.classList.remove('flex');
+            }
+            splashEl.classList.remove('hidden', 'splash-fade-out');
+            startSplashCountdown();
+        }
+
+        // 顯示自訂 Toast 通知 (絕不使用 alert)
+        function showToast(msg, isWarning = false) {
+            const box = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            
+            msgEl.textContent = msg;
+            if (isWarning) {
+                iconEl.className = 'ph-fill ph-warning-circle text-amber-400 text-lg shrink-0';
+            } else {
+                iconEl.className = 'ph-fill ph-check-circle text-champagne-400 text-lg shrink-0';
+            }
+
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // 手機版 Web App 加到主畫面操作提示
+        function showInstallGuide() {
+            showToast('點選瀏覽器「分享」或「⋮」選單，選擇「加到主畫面」即可像原生 App 般使用！');
+        }
+
+        // 平滑捲動到指定區塊
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // 更新步驟進度與手機浮動列
+        function updateWizardProgress() {
+            const catCount = state.selectedCategories.length;
+            const subCount = state.selectedSubSymptoms.length;
+
+            const catBadge = document.getElementById('progress-cat-count');
+            const subBadge = document.getElementById('progress-sub-count');
+            if (catBadge) catBadge.textContent = `${catCount} 類`;
+            if (subBadge) subBadge.textContent = `${subCount} 項`;
+
+            const floatBar = document.getElementById('mobile-floating-bar');
+            const floatSum = document.getElementById('mobile-float-summary');
+            const floatSub = document.getElementById('mobile-float-sub');
+
+            if (floatBar && state.activeTab === 'wizard' && catCount > 0) {
+                floatBar.classList.remove('hidden');
+                floatSum.textContent = `已選 ${catCount} 類困擾${subCount > 0 ? `・${subCount} 項細部症狀` : ''}`;
+                floatSub.textContent = subCount > 0 ? state.selectedSubSymptoms.join('、') : '可繼續勾選細項或直接生成報告';
+            } else if (floatBar) {
+                floatBar.classList.add('hidden');
+            }
+        }
+
+        // 切換上方與手機底部導覽分頁
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            ['wizard', 'encyclopedia', 'compare'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                const mbtn = document.getElementById(`mnav-${t}`);
+                const micon = mbtn?.querySelector('i');
+
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    if (btn) {
+                        btn.classList.add('bg-white', 'text-slatebrand-900', 'shadow-sm');
+                        btn.classList.remove('text-slatebrand-700');
+                    }
+                    if (mbtn) {
+                        mbtn.classList.add('text-slatebrand-900', 'font-bold');
+                        mbtn.classList.remove('text-slate-500', 'font-medium');
+                    }
+                    if (micon) {
+                        micon.classList.add('text-champagne-600');
+                        micon.className = micon.className.replace('ph ', 'ph-fill ');
+                    }
+                } else {
+                    view.classList.add('hidden');
+                    if (btn) {
+                        btn.classList.remove('bg-white', 'text-slatebrand-900', 'shadow-sm');
+                        btn.classList.add('text-slatebrand-700');
+                    }
+                    if (mbtn) {
+                        mbtn.classList.remove('text-slatebrand-900', 'font-bold');
+                        mbtn.classList.add('text-slate-500', 'font-medium');
+                    }
+                    if (micon) {
+                        micon.classList.remove('text-champagne-600');
+                        micon.className = micon.className.replace('ph-fill ', 'ph ');
+                    }
+                }
+            });
+            updateWizardProgress();
+            if (tabName === 'compare') {
+                renderCompareTable();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 1. 完整 15 項醫美療程資料庫（完整保留原檔案內容，並加入「需要做幾次有效果 / 療程規劃」與圖說）
+        const TREATMENTS = [
+            {
+                id: 'pico',
+                name: '皮秒雷射（PICO）',
+                category: '1. 光電／能量療程',
+                typeTag: 'non-invasive',
+                downtimeTag: 'short',
+                sessionsBadge: '建議 3～6 次以上（間隔 4～6 週）',
+                sessionsDetail: '一般日常亮白保養或淺層雀斑約 1～3 次可見提亮感；若針對深層斑點、肝斑輔助、刺青或搭配蜂巢透鏡改善毛孔與輕度凹疤，通常需要 3～6 次以上療程累積改善（每次間隔約 4～6 週）。',
+                downtimeText: '極短（若搭配蜂巢透鏡或高能量，可能有 1～3 天短暫泛紅或微結痂）',
+                speedTag: 'gradual',
+                speedText: '漸進累積改善（每次術後約 1～2 週代謝提亮，多次療程累積最佳效果）',
+                diagramCaption: '皮秒光震波擊碎黑色素粉塵化，並透過聚焦透鏡產生 LIOB 空泡刺激膠原重組',
+                principle: '屬於「單一波長、極短脈衝」的雷射，靠光震波效應擊碎黑色素，搭配聚焦透鏡也能在真皮層製造微小空泡（LIOB）刺激膠原蛋白重組。',
+                suitable: '黑色素沉澱、改善斑點（雀斑、曬斑、肝斑輔助）、膚色暗沉、毛孔粗大與輕度痘疤。',
+                pros: '脈衝時間極短、光震波效應強，能將黑色素震成更細小的粉塵狀顆粒，對斑點、暗沉與刺青針對性高；相比傳統奈秒雷射，周圍熱擴散較少，相對降低熱殘留與反黑機率；搭配聚焦式透鏡（如蜂巢透鏡等），可輔助改善毛孔粗大、膚質紋理與輕度凹疤。',
+                cons: '單次施打效果有限，通常需多次療程累積改善；能量過高或術後保濕與防曬不足時，仍可能出現短暫泛紅、乾燥結痂或反黑；針對深層凹疤或嚴重皮膚鬆弛的改善幅度有限。'
+            },
+            {
+                id: 'ipl',
+                name: '脈衝光（IPL）',
+                category: '1. 光電／能量療程',
+                typeTag: 'non-invasive',
+                downtimeTag: 'none',
+                sessionsBadge: '建議 3～6 次為完整週期（間隔 3～4 週）',
+                sessionsDetail: '屬於溫和保養型光電，單次施打即可有基礎提亮感；若要明顯淡化淺層斑點、退紅血絲或改善膚色不均，通常建議連續施作 3～6 次為一個完整療程（每次間隔約 3～4 週）。',
+                downtimeText: '極短（非剝脫式溫和保養，幾乎無開放性傷口，術後可立即洗臉與上妝）',
+                speedTag: 'gradual',
+                speedText: '溫和漸進（淺斑術後數天結薄痂脫落，多次施打累積亮白退紅效果）',
+                diagramCaption: '複合式寬頻光束同步作用於表皮淺層黑色素與真皮微血管含氧血紅素',
+                principle: '複合式寬頻光束，靠選擇性光熱效應同時針對黑色素與血管中的含氧血紅素，改善膚色不均與泛紅。',
+                suitable: '1. 膚色不均與整體暗沉、淺層斑點（如雀斑、曬斑、輕微老化斑點，以表皮層色素為主）；2. 泛紅、微血管絲與紅痘印；3. 輕度光老化與粗大毛孔。',
+                pros: '波段涵蓋廣，一次療程可同時處理淺層色素、泛紅血管與暗沉問題；屬於非剝脫式溫和保養，幾乎無開放性傷口、恢復期短，術後可立即洗臉與上妝，適合日常定期亮白保養。',
+                cons: '1. 對深層斑點、刺青或明顯鬆弛下垂的效果有限；2. 淺層斑點術後可能短暫變深結薄痂，需等數天代謝脫落；3. 單次效果較溫和，需多次施打累積效果；4. 深色膚色或近期曬後施打，較易有反黑或灼傷風險。'
+            },
+            {
+                id: 'hifu',
+                name: '音波拉提',
+                category: '1. 光電／能量療程',
+                typeTag: 'non-invasive',
+                downtimeTag: 'none',
+                sessionsBadge: '單次見效，建議每年 1 次定期保養',
+                sessionsDetail: '通常單次施打即可啟動深層膠原新生與筋膜收縮，術後約 1～3 個月膠原重組完成後拉提效果最明顯；一般建議每年施作 1 次作為抗老緊實保養。',
+                downtimeText: '短（非侵入、無傷口、恢復期短，日常作息不受太大影響）',
+                speedTag: 'gradual',
+                speedText: '漸進式緊緻（完全拉提效果需待 1～3 個月膠原重組後才最明顯）',
+                diagramCaption: '高強度聚焦超音波繞過表皮，精準在 SMAS 筋膜層形成微熱凝固點',
+                principle: '將高強度聚焦超音波能量像放大鏡聚焦陽光一樣，精準匯聚在特定深度，形成一個個微小的熱凝固點，繞過表皮直接加熱深層的 SMAS 筋膜層與真皮層，促使組織收縮並啟動後續的膠原蛋白新生與重組。',
+                suitable: '1. 輪廓線與下半臉下垂：如嘴邊肉輕微往下掉、下顎線模糊、木偶紋或法令紋因組織下垂而加深；2. 眉眼與上半臉支撐感下降：如眉毛尾端微垂、眼周因筋膜鬆弛顯得疲憊；3. 雙下巴或頸部鬆弛。',
+                pros: '「非侵入、無傷口、恢復期短」的深層拉提療程，配合不同深度的探頭可分層作用至筋膜層與皮下組織，適合不想動拉皮手術、希望日常作息不受太大影響者。',
+                cons: '臉部過瘦、頰凹明顯者施打不當可能使臉頰更顯凹陷；對嚴重皮膚鬆弛或贅皮過多者改善有限；若主要訴求為除斑、退紅、縮小毛孔或表層膚質改善則不適用；且完全拉提效果需待 1～3 個月膠原重組後才最明顯。'
+            },
+            {
+                id: 'ndyag',
+                name: '銣雅各雷射（Nd:YAG，俗稱淨膚雷射）',
+                category: '1. 光電／能量療程',
+                typeTag: 'non-invasive',
+                downtimeTag: 'none',
+                sessionsBadge: '建議 5～8 次以上（間隔 3～4 週）',
+                sessionsDetail: '屬基礎保養型雷射，單次有基礎提亮感；若要達到理想的均勻膚色與淡化淺斑效果，通常需要 5～8 次以上療程逐步累積（每次間隔約 3～4 週）。',
+                downtimeText: '極短（幾乎無明顯傷口，術後恢復期極短）',
+                speedTag: 'gradual',
+                speedText: '漸進累積（需多次療程才能達到理想淡斑效果）',
+                diagramCaption: '1064nm 波長穿透表皮與真皮，透過選擇性光熱效應擊碎黑色素並促進微循環',
+                principle: '利用 1064nm（及 532nm）波長雷射穿透皮膚，透過選擇性光熱效應擊碎表皮與真皮層的黑色素顆粒，並以溫和熱能刺激真皮層微循環與膠原蛋白更新。',
+                suitable: '膚色暗沉蠟黃、色素不均、曬斑、雀斑、淺層肝斑輔助控制、輕微毛孔粗大與刺青去除。',
+                pros: '技術成熟、施打時間短且幾乎無明顯傷口，術後恢復期極短，單次價格相對親民，適合作為定期控油亮白與基礎除斑保養。',
+                cons: '屬傳統奈秒級脈衝，熱效應較皮秒雷射高，若能量過高或密集施打可能造成反黑、反白（色素脫失）或皮膚乾燥敏感；需多次療程才能達到理想淡斑效果。'
+            },
+            {
+                id: 'pdl',
+                name: '染料雷射（PDL，Pulsed Dye Laser）',
+                category: '1. 光電／能量療程',
+                typeTag: 'non-invasive',
+                downtimeTag: 'short',
+                sessionsBadge: '建議 3～6 次療程（間隔 3～4 週）',
+                sessionsDetail: '視紅痘印深淺與微血管擴張嚴重度，通常需要 3～6 次療程逐步淡化退紅（每次間隔約 3～4 週）。',
+                downtimeText: '短至中（能量較強時術後可能出現暫時性紫斑約 1～2 週消退與輕微腫脹）',
+                speedTag: 'gradual',
+                speedText: '漸進淡化（需多次療程逐步淡化血管性泛紅）',
+                diagramCaption: '585/595nm 黃光專一被含氧血紅素吸收，使擴張微血管凝結收縮並自然代謝',
+                principle: '發出特定波長（常見為 585nm 或 595nm）黃光雷射，專一性被血管中的含氧血紅素吸收並轉化為熱能，使擴張或異常增生的微血管凝結收縮，由身體自然代謝。',
+                suitable: '紅痘印（發炎後紅斑）、酒糟肌（玫瑰斑）泛紅、臉部微血管絲擴張、血管瘤、葡萄酒色斑及紅色肥厚性疤痕。',
+                pros: '對血管性病灶與紅色印記針對性極高，能精準退紅並同時抑制發炎、刺激局部膠原重組，較不易傷害周圍正常皮膚組織。',
+                cons: '能量較強時術後可能出現暫時性紫斑（瘀青狀紅紫點，約 1～2 週消退）與輕微腫脹；需多次療程逐步淡化，且對黑色素斑點幾乎無改善效果。'
+            },
+            {
+                id: 'botox',
+                name: '肉毒桿菌素',
+                category: '2. 注射／微整形療程',
+                typeTag: 'injection',
+                downtimeTag: 'none',
+                sessionsBadge: '單次即見效，建議每 4～6 個月補打',
+                sessionsDetail: '單次施打即有顯著效果！動態紋約術後 3～7 天見效，咀嚼肌瘦小臉約 3～4 週見效；效果可維持約 3～6 個月，建議每 4～6 個月定期補打維持。',
+                downtimeText: '極短（幾乎無明顯傷口，恢復期極短）',
+                speedTag: 'immediate',
+                speedText: '見效快（動態紋約 3～7 天見效，瘦小臉約 3～4 週，維持約 3～6 個月）',
+                diagramCaption: '阻斷神經末梢釋放乙醯膽鹼，使過度收縮的肌肉暫時放鬆平滑或抑制汗腺',
+                principle: '阻斷神經末梢釋放乙醯膽鹼，使神經與肌肉之間的訊號傳遞暫時受阻，讓過度收縮的肌肉放鬆，或抑制汗腺分泌。',
+                suitable: '動態紋（抬頭紋、皺眉紋、魚尾紋）、咀嚼肌發達導致的國字臉／方型臉、肩頸斜方肌線條緊繃、小腿肌修飾或腋下／手汗等局部多汗症。',
+                pros: '恢復期極短、幾乎無明顯傷口，對動態紋與肌肉肥大改善直接、見效快（動態紋約 3～7 天見效，瘦小臉約 3～4 週）。',
+                cons: '效果可逆且維持時間有限（通常約 3～6 個月需補打）；若劑量、稀釋濃度或注射位置不當，可能出現表情僵硬、眼皮或眉毛下垂、嘴角不對稱或咀嚼無力。'
+            },
+            {
+                id: 'ha',
+                name: '玻尿酸填充',
+                category: '2. 注射／微整形療程',
+                typeTag: 'injection',
+                downtimeTag: 'none',
+                sessionsBadge: '單次當下立即見效（維持 6～18 個月）',
+                sessionsDetail: '單次注射當下就能立即看到凹陷填平或五官立體塑形效果！隨劑型分子大小、交聯度與施打部位不同，約可維持 6～18 個月不等，代謝後可依需求微調補打。',
+                downtimeText: '短（針孔微創，恢復期短，少數可能有輕微針孔瘀青）',
+                speedTag: 'immediate',
+                speedText: '立即見效（注射當下就能看到填補或塑形效果，維持約 6～18 個月）',
+                diagramCaption: '交聯玻尿酸注射至真皮或骨膜上層，利用高度吸水與物理支撐撐起凹陷組織',
+                principle: '將交聯玻尿酸注射到特定皮膚層次（如真皮層、皮下組織或骨膜上），利用其高度吸水與物理支撐特性，直接填補組織凹陷與立體塑形。',
+                suitable: '撫平靜態紋或體積凹陷（如淚溝、法令紋、木偶紋、夫妻宮／太陽穴、頰凹），以及修飾山根、下巴、蘋果肌與唇形。',
+                pros: '注射當下就能看到填補或塑形效果，恢復期短、可依部位選擇不同分子大小與交聯度的劑型，且若有不滿意或特殊狀況可施打「玻尿酸降解酶」快速溶解處理。',
+                cons: '屬暫時性填充，隨時間被人體酵素代謝需定期補打（約 6～18 個月不等）；若施打過量或層次不對，可能出現位移、廷得耳效應（泛藍）、水腫、硬塊結節，或誤入血管導致血管栓塞等風險。'
+            },
+            {
+                id: 'collagen',
+                name: '膠原蛋白增生劑',
+                category: '2. 注射／微整形療程',
+                typeTag: 'injection',
+                downtimeTag: 'none',
+                sessionsBadge: '建議 2～3 次療程規劃（維持 1.5～2 年以上）',
+                sessionsDetail: '非立即見效型，通常建議規劃 2～3 次療程（每次間隔約 4～6 週），讓纖維母細胞逐步生成自體膠原蛋白，數週至數月自然澎潤，整體維持時間可達約 1.5～2 年以上。',
+                downtimeText: '短（針劑微創注射，無大傷口）',
+                speedTag: 'gradual',
+                speedText: '漸進自然見效（數週至數月慢慢長出膠原，維持約 1.5～2 年以上）',
+                diagramCaption: 'PLLA / PDLLA / PCL 微球成分誘發溫和修復機制，逐步增生自體膠原蛋白網',
+                principle: '注射聚左旋乳酸（PLLA，如舒顏萃）、聚雙旋乳酸（PDLLA，如艾麗斯）或聚己內酯（PCL，如洢蓮絲）等生物相容性微球成分，誘發局部溫和的異物反應與修復機制，逐步刺激自身纖維母細胞生成自體膠原蛋白。',
+                suitable: '臉部整體或局部軟組織流失凹陷（如太陽穴、頰凹、法令紋）、膚質鬆弛與彈性下降，想走自然漸進澎潤路線者。',
+                pros: '增生的是自身膠原蛋白，觸感與表情動態通常較自然，不會有明顯異物感，且整體維持時間相對較長（約 1.5～2 年以上）。',
+                cons: '非立即見效（多數產品初期水腫消退後，需等數週至數月慢慢長出膠原），且常需 2～3 次療程規劃；無立即溶解的降解酶，若術後按摩不確實或泡製／施打層次不當，可能出現結節或顆粒感。'
+            },
+            {
+                id: 'thread',
+                name: '埋線拉提',
+                category: '2. 注射／微整形療程',
+                typeTag: 'injection',
+                downtimeTag: 'medium',
+                sessionsBadge: '單次當下立即拉提（維持約 1～1.5 年）',
+                sessionsDetail: '單次微創埋線手術當下即可見明顯輪廓收緊與 V 臉拉提效果，線材在體內吸收過程中會持續刺激膠原增生，整體效果約可維持 1～1.5 年左右。',
+                downtimeText: '約 1～2 週（具侵入性，術後有腫脹、瘀青、張口受限或局部拉扯感恢復期）',
+                speedTag: 'immediate',
+                speedText: '立即見效（術後當下即可見明顯輪廓收緊與 V 臉效果）',
+                diagramCaption: '可吸收帶刺線材（PDO/PLLA/PCL）植入皮下，透過倒鉤物理拉力提拉下垂組織',
+                principle: '將可吸收的醫療帶刺線材（如 PDO、PLLA、PCL 等材質）植入皮下筋膜或脂肪層，利用線材倒鉤的物理拉力往上提拉下垂組織，並在線材分解吸收過程中持續刺激局部膠原蛋白增生與緊實。',
+                suitable: '輕至中度臉部軟組織下垂（如嘴邊肉、下顎線模糊、木偶紋／法令紋因下垂加深），想獲得直接拉提感但不想動傳統拉皮手術者。',
+                pros: '物理拉提方向明確、術後當下即可見明顯輪廓收緊與 V 臉效果；屬微創療程、針孔小且無大手術切口，線材可隨時間逐步被人體安全吸收。',
+                cons: '具侵入性，術後有腫脹、瘀青、張口受限或局部拉扯感恢復期（約 1～2 週）；可能出現局部皮膚凹凸不平、線頭穿出感、臉部不對稱或感染風險，且效果非永久、嚴重鬆弛贅皮者改善有限。'
+            },
+            {
+                id: 'hydrafacial',
+                name: '水飛梭',
+                category: '3. 醫美護膚／煥膚',
+                typeTag: 'skincare',
+                downtimeTag: 'none',
+                sessionsBadge: '單次即有感，建議每 2～4 週定期保養',
+                sessionsDetail: '做完單次當下皮膚即感清爽水潤透亮！因清潔與保濕偏表層且效果維持約 2～4 週，建議作為每月 1 次（每 2～4 週）的定期毛孔淨化與水潤保養。',
+                downtimeText: '無恢復期（幾乎無痛感與開放性傷口，可立即上妝或見人）',
+                speedTag: 'immediate',
+                speedText: '當下清爽水潤（偏表層與短期維持，約 2～4 週）',
+                diagramCaption: '專利螺旋探頭利用雙向水渦流負壓吸除毛孔皮脂粉刺，同步導入保濕修護精華',
+                principle: '透過專利螺旋探頭同時釋放清潔／煥膚溶液與真空負壓吸力，利用「雙向水渦流」溫和軟化老廢角質、吸出毛孔內多餘皮脂與粉刺髒污，並同步導入保濕修護精華。',
+                suitable: '粉刺（黑頭、白頭）困擾、T 字部位出油較多、角質堆積造成的膚色暗沉、妝感容易卡粉，或想在重要場合前做溫和清潔補水者。',
+                pros: '過程溫和舒適、幾乎無痛感與開放性傷口，做完當下皮膚通常較清爽水潤透亮，恢復期短、可立即上妝或見人。',
+                cons: '清潔與保濕偏表層與短期維持（約 2～4 週），對深層囊腫型痘痘、頑固斑點或結構性鬆弛效果有限；若吸力設定過強或溶液不適合敏感肌，可能出現短暫泛紅。'
+            },
+            {
+                id: 'acid',
+                name: '酸類煥膚（如杏仁酸、果酸、水楊酸）',
+                category: '3. 醫美護膚／煥膚',
+                typeTag: 'skincare',
+                downtimeTag: 'short',
+                sessionsBadge: '建議 4～6 次為一週期（間隔 2～4 週）',
+                sessionsDetail: '單次有助鬆解老廢角質與加速代謝；若針對粉刺痘痘肌調理、改善毛孔粗大與角質暗沉，通常建議 4～6 次為一個完整調理週期（每次間隔約 2～4 週）。',
+                downtimeText: '極短至短（術後可能引起刺癢、泛紅、乾燥脫皮或初期爆痘代謝期）',
+                speedTag: 'gradual',
+                speedText: '規律保養累積改善（代謝角質粉刺調理）',
+                diagramCaption: '酸類分子降低角質細胞附著力並深入毛孔溶解多餘油脂，疏通粉刺與更新表皮',
+                principle: '利用不同酸類分子滲透角質層與毛孔，降低角質細胞間的附著力、鬆解老廢角質連結，加速表皮更新代謝；部分酸類（如水楊酸、杏仁酸）具親脂性，可深入毛孔溶解油脂、控油並疏通粉刺。',
+                suitable: '閉鎖性或開放性粉刺、痘痘肌、毛孔粗大、角質堆積造成的粗糙暗沉，以及輕度痘印或淺層色素不均。',
+                pros: '針對角質代謝與粉刺痘痘調理效果明確，醫師或美容師可依膚況調整酸種、濃度與停留時間，單次成本通常較親民，適合規律保養累積改善。',
+                cons: '施作過程或術後可能引起刺癢、泛紅、乾燥脫皮或初期爆痘（深層粉刺代謝期）；若濃度過高、停留太久或術後保濕防曬不足，可能造成化學性灼傷、皮膚屏障受損敏感或反黑。'
+            },
+            {
+                id: 'dermapen',
+                name: '微針筆（Dermapen）',
+                category: '4. 非雷射「緊緻／體雕能量儀器」',
+                typeTag: 'non-invasive',
+                downtimeTag: 'short',
+                sessionsBadge: '建議 3～6 次以上（間隔 4～6 週）',
+                sessionsDetail: '一般毛孔粗大與細紋約 3～4 次可見改善；若針對較深的痘疤凹洞或妊娠紋，通常需要 4～6 次以上療程逐步刺激真皮膠原填補（每次間隔約 4～6 週）。',
+                downtimeText: '1～3 天（有微創傷口，術後會有 1～3 天的明顯泛紅、微腫與輕微結痂脫屑期）',
+                speedTag: 'gradual',
+                speedText: '漸進膠原新生（創傷修復刺激真皮膠原，深層凹疤需多次療程）',
+                diagramCaption: '高速垂直微針製造微米級細小通道，啟動自然創傷修復機制並刺激真皮膠原新生',
+                principle: '透過高速垂直震動的極細微針頭，在皮膚表面製造大量微米級細小通道，啟動皮膚自然的創傷修復機制，刺激真皮層膠原蛋白與彈力蛋白新生，同時提高外用精華成分的經皮吸收率。',
+                suitable: '痘疤凹洞、毛孔粗大、膚質粗糙、細紋、妊娠紋／肥胖紋，以及想提升保養精華導入吸收者。',
+                pros: '屬機械式物理穿刺，不依賴熱能作用，因此比傳統磨皮雷射大幅降低熱傷害與反黑風險，適合各種膚色；針深可依部位客製化調整。',
+                cons: '有微創傷口，術後會有 1～3 天的明顯泛紅、微腫與輕微結痂脫屑期，需嚴格執行無菌照護與保濕防曬；若器械消毒不完全或術後照護不當，可能有感染或色素沉澱風險；深層凹疤需多次療程。'
+            },
+            {
+                id: 'onda',
+                name: '微波（ONDA PRO，昂達超微波）',
+                category: '4. 非雷射「緊緻／體雕能量儀器」',
+                typeTag: 'non-invasive',
+                downtimeTag: 'none',
+                sessionsBadge: '建議連續 3～4 次以上（間隔 3～4 週）',
+                sessionsDetail: '脂肪細胞凋亡與淋巴代謝需要時間，通常建議連續施作 3～4 次以上療程（每次間隔約 3～4 週），才能累積明顯的雙下巴與局部線條緊實減脂效果。',
+                downtimeText: '無恢復期（非侵入式無傷口、無需敷麻且無恢復期）',
+                speedTag: 'gradual',
+                speedText: '漸進代謝雕塑（脂肪代謝需時間，需連續施作 3～4 次以上療程累積改善）',
+                diagramCaption: '2.45GHz 超高頻微波繞過表皮深入 3~7mm 脂肪層使脂肪凋亡，並加熱真皮緊緻皮膚',
+                principle: '採用專利 2.45GHz 超高頻微波能量，能繞過表皮層直接深入皮下脂肪層（約 3mm～7mm），使脂肪細胞產生高頻震盪熱能並自然凋亡代謝，同時加熱真皮層膠原蛋白使其收縮緊緻，搭配探頭冷卻系統保護表皮。',
+                suitable: '雙下巴、嘴邊肉脂肪堆積、下顎線模糊、蝴蝶袖、腹部、腰側、大腿等局部頑固脂肪與輕度皮膚鬆弛／橘皮組織。',
+                pros: '非侵入式無傷口、過程搭配冷卻技術通常無明顯痛感（僅溫熱感），無需敷麻且無恢復期；能同時兼顧「局部減脂」與「表皮緊緻」，不易造成減脂後皮膚鬆垮。',
+                cons: '屬於局部雕塑而非全身減重工具，對內臟脂肪或大範圍重度肥胖無效；脂肪細胞代謝需時間，需連續施作 3～4 次以上療程才能累積明顯線條改善。'
+            },
+            {
+                id: 'coolsculpting',
+                name: '冷凍減脂（Cryolipolysis，如酷塑 CoolSculpting）',
+                category: '4. 非雷射「緊緻／體雕能量儀器」',
+                typeTag: 'non-invasive',
+                downtimeTag: 'none',
+                sessionsBadge: '同部位約 1～2 次（1～3 個月代謝見效）',
+                sessionsDetail: '單次療程即可使局部脂肪細胞結晶化凋亡，約需等待 1～3 個月經淋巴自然代謝後逐漸明顯；依局部脂肪厚度，同一部位通常施作 1～2 次即可（間隔約 1～3 個月）。',
+                downtimeText: '幾乎無恢復期（非侵入式無傷口，剛結束時可能有暫時性麻木、瘀青與痠痛感）',
+                speedTag: 'gradual',
+                speedText: '漸進淋巴代謝（需等待 1～3 個月身體代謝後才逐漸明顯）',
+                diagramCaption: '真空吸力探頭精準低溫冷卻，使脂肪細胞結晶化自然凋亡並經淋巴系統代謝',
+                principle: '利用脂肪細胞比周圍皮膚、血管與神經組織更不耐低溫的特性，透過真空吸力探頭將局部脂肪吸附並精準控制低溫冷卻，使脂肪細胞結晶化並啟動細胞自然凋亡（Apoptosis），再經由淋巴系統在數週至數月內逐步代謝排出體外。',
+                suitable: '腹部、腰間贅肉（愛的小把手）、大腿內外側、蝴蝶袖、副乳及雙下巴等「捏得起來」的局部皮下脂肪堆積。',
+                pros: '非侵入式、無需麻醉與動刀，幾乎無傷口與恢復期；直接減少局部脂肪細胞數量，只要維持正常飲食作息，效果可長期維持。',
+                cons: '效果非立即呈現，需等待 1～3 個月身體代謝後才逐漸明顯；治療中與剛結束時會有強烈冰涼、拉扯吸力或暫時性麻木、瘀青與痠痛感；極少數案例可能出現「反常性脂肪增生（PAH）」副作用，且對皮膚鬆弛無拉提效果。'
+            },
+            {
+                id: 'ultherapy',
+                name: '美音（Ultherapy 美國極線音波拉提）',
+                category: '4. 非雷射「緊緻／體雕能量儀器」',
+                typeTag: 'non-invasive',
+                downtimeTag: 'none',
+                sessionsBadge: '單次精準治療（維持約 1～1.5 年以上）',
+                sessionsDetail: '單次治療即可透過即時影像精準將能量作用於 1.5mm、3.0mm 與 4.5mm 筋膜層，約 2～3 個月膠原重組達到高峰，單次效果通常可維持約 1～1.5 年以上。',
+                downtimeText: '無傷口、恢復期短（施打過程痠痛感相對明顯）',
+                speedTag: 'gradual',
+                speedText: '漸進緊實拉提（完全效果需待 2～3 個月膠原重組達高峰，單次維持約 1～1.5 年以上）',
+                diagramCaption: '具備 DeepSEE 即時超音波影像監控，精準聚焦 4.5mm 筋膜層產生 60~70°C 熱凝固點',
+                principle: '採用高強度聚焦超音波（HIFU）技術，將能量精準聚焦於皮下 1.5mm、3.0mm 與 4.5mm（SMAS 筋膜層），產生 60°C～70°C 的微熱凝固點使筋膜層收縮並刺激膠原新生；其最大特色為內建「即時超音波影像系統（DeepSEE）」，醫師可即時透視皮下組織深度與筋膜位置。',
+                suitable: '中下半臉鬆弛下垂（嘴邊肉、雙下巴、下顎線模糊）、法令紋與木偶紋加深、眉眼下垂及頸部紋路鬆弛，追求高精準度深層緊實拉提者。',
+                pros: '擁有美國 FDA 與台灣衛福部雙重認證，具備即時影像監控可避開神經血管、精準將能量打在筋膜層，能量穩定且單次治療效果通常可維持約 1～1.5 年以上，無傷口且恢復期短。',
+                cons: '能量聚焦深度深，施打過程痠痛感相對明顯（常需搭配止痛或舒眠評估）；單次療程價格較高；完全緊緻拉提效果需待 2～3 個月膠原重組後才達到高峰，且臉部極度消瘦者需謹慎評估發數與深度。'
+            }
+        ];
+
+        // 2. 完整 7 大類症狀導向資料庫（嚴格依據症狀導向版文件）
+        const SYMPTOM_CATEGORIES = [
+            {
+                id: 'cat1',
+                number: '一',
+                title: '斑點、暗沉、膚色不均',
+                icon: 'ph-sun-dim',
+                subSymptoms: ['雀斑', '曬斑', '肝斑', '整體蠟黃暗沉', '刺青'],
+                recommendations: [
+                    {
+                        treatmentId: 'pico',
+                        priority: '高度推薦',
+                        focus: '極短脈衝光震波擊碎深淺層黑色素，熱殘留低、較不易反黑；適合斑點、暗沉與刺青。',
+                        matchSub: ['雀斑', '曬斑', '肝斑', '整體蠟黃暗沉', '刺青']
+                    },
+                    {
+                        treatmentId: 'ndyag',
+                        priority: '日常保養推薦',
+                        focus: '1064nm 波長溫和代謝黑色素，單次價格親民，適合作為定期亮白與淺斑保養，但熱效應較皮秒高。',
+                        matchSub: ['整體蠟黃暗沉', '曬斑', '雀斑', '肝斑', '刺青']
+                    },
+                    {
+                        treatmentId: 'ipl',
+                        priority: '溫和亮白推薦',
+                        focus: '寬頻光束改善表皮層淺斑（雀斑、曬斑）與整體膚色不均，恢復期短，但對深層斑點效果有限。',
+                        matchSub: ['雀斑', '曬斑', '整體蠟黃暗沉']
+                    },
+                    {
+                        treatmentId: 'acid',
+                        priority: '輔助搭配',
+                        focus: '加速老廢角質代謝，改善角質堆積引起的粗糙暗沉與淺層色素不均。',
+                        matchSub: ['整體蠟黃暗沉']
+                    }
+                ]
+            },
+            {
+                id: 'cat2',
+                number: '二',
+                title: '泛紅、微血管絲、紅痘印',
+                icon: 'ph-drop',
+                subSymptoms: ['發炎後紅痘印', '酒糟肌（玫瑰斑）泛紅', '臉頰微血管擴張'],
+                recommendations: [
+                    {
+                        treatmentId: 'pdl',
+                        priority: '高度推薦',
+                        focus: '585/595nm 波長專一被含氧血紅素吸收，精準收縮擴張微血管，對紅痘印、酒糟泛紅與血管絲針對性最高。',
+                        matchSub: ['發炎後紅痘印', '酒糟肌（玫瑰斑）泛紅', '臉頰微血管擴張']
+                    },
+                    {
+                        treatmentId: 'ipl',
+                        priority: '溫和保養推薦',
+                        focus: '同時涵蓋黑色素與血紅素波段，可一併改善輕度泛紅、紅痘印與膚色不均，屬溫和保養型選擇。',
+                        matchSub: ['發炎後紅痘印', '酒糟肌（玫瑰斑）泛紅', '臉頰微血管擴張']
+                    }
+                ]
+            },
+            {
+                id: 'cat3',
+                number: '三',
+                title: '粉刺、出油、毛孔粗大與痘疤凹洞',
+                icon: 'ph-dots-nine',
+                subSymptoms: ['黑頭白頭粉刺', 'T字出油', '角質粗糙', '毛孔粗大', '凹陷型痘疤'],
+                recommendations: [
+                    {
+                        treatmentId: 'hydrafacial',
+                        priority: '清潔保濕首選',
+                        focus: '水渦流負壓吸除毛孔皮脂與粉刺並導入保濕精華，無痛無傷口、可立即上妝，適合日常清潔補水。',
+                        matchSub: ['黑頭白頭粉刺', 'T字出油', '角質粗糙']
+                    },
+                    {
+                        treatmentId: 'acid',
+                        priority: '控油調理推薦',
+                        focus: '鬆解角質連結、親脂性深入毛孔控油疏通粉刺，對粉刺痘痘肌調理效果明確，但可能短暫脫皮或代謝爆痘。',
+                        matchSub: ['黑頭白頭粉刺', 'T字出油', '角質粗糙', '毛孔粗大']
+                    },
+                    {
+                        treatmentId: 'pico',
+                        priority: '高度推薦（搭配蜂巢透鏡）',
+                        focus: '利用聚焦透鏡在真皮層製造微小空泡（LIOB），刺激膠原重組，改善毛孔粗大與輕度凹疤。',
+                        matchSub: ['毛孔粗大', '凹陷型痘疤']
+                    },
+                    {
+                        treatmentId: 'dermapen',
+                        priority: '高度推薦（凹疤修復）',
+                        focus: '機械式垂直微針穿刺啟動創傷修復、刺激真皮膠原新生，無熱傷害反黑風險，適合痘疤凹洞與粗大毛孔（有 1～3 天泛紅恢復期）。',
+                        matchSub: ['凹陷型痘疤', '毛孔粗大', '角質粗糙']
+                    }
+                ]
+            },
+            {
+                id: 'cat4',
+                number: '四',
+                title: '動態紋與肌肉肥大',
+                icon: 'ph-smiley-nervous',
+                subSymptoms: ['抬頭紋', '皺眉紋', '魚尾紋', '咀嚼肌發達方型臉（國字臉）', '斜方肌緊繃', '腋下多汗'],
+                recommendations: [
+                    {
+                        treatmentId: 'botox',
+                        priority: '高度推薦',
+                        focus: '阻斷神經末梢釋放乙醯膽鹼，使過度收縮肌肉放鬆或抑制汗腺；見效快（動態紋 3～7 天、瘦小臉 3～4 週），維持約 3～6 個月需定期補打。',
+                        matchSub: ['抬頭紋', '皺眉紋', '魚尾紋', '咀嚼肌發達方型臉（國字臉）', '斜方肌緊繃', '腋下多汗']
+                    }
+                ]
+            },
+            {
+                id: 'cat5',
+                number: '五',
+                title: '臉部凹陷、靜態紋與輪廓塑形',
+                icon: 'ph-user-focus',
+                subSymptoms: ['淚溝', '法令紋', '木偶紋', '太陽穴（夫妻宮）凹陷', '頰凹', '山根／下巴／唇形修飾'],
+                recommendations: [
+                    {
+                        treatmentId: 'ha',
+                        priority: '高度推薦（立即精準塑形）',
+                        focus: '交聯玻尿酸吸水支撐、立即見效，適合精準填補淚溝、法令紋與五官立體塑形；不滿意可用降解酶溶解，維持約 6～18 個月。',
+                        matchSub: ['淚溝', '法令紋', '木偶紋', '太陽穴（夫妻宮）凹陷', '頰凹', '山根／下巴／唇形修飾']
+                    },
+                    {
+                        treatmentId: 'collagen',
+                        priority: '自然漸進推薦',
+                        focus: '刺激自體纖維母細胞生成膠原蛋白，觸感自然澎潤、維持時間較長（約 1.5～2 年以上），但需等數週至數月漸進見效且無降解酶。',
+                        matchSub: ['法令紋', '木偶紋', '太陽穴（夫妻宮）凹陷', '頰凹']
+                    }
+                ]
+            },
+            {
+                id: 'cat6',
+                number: '六',
+                title: '臉部鬆弛下垂、輪廓線模糊',
+                icon: 'ph-arrows-in-line-vertical',
+                subSymptoms: ['嘴邊肉下垂', '下顎線模糊', '因下垂加深的法令紋／木偶紋', '眉眼下垂', '頸部鬆弛'],
+                recommendations: [
+                    {
+                        treatmentId: 'ultherapy',
+                        priority: '高度推薦（高精準深層拉提）',
+                        focus: '具美國 FDA 認證與即時超音波影像系統（DeepSEE），可精準定位筋膜層並避開神經血管，單次維持約 1～1.5 年，施打痠痛感較明顯。',
+                        matchSub: ['嘴邊肉下垂', '下顎線模糊', '因下垂加深的法令紋／木偶紋', '眉眼下垂', '頸部鬆弛']
+                    },
+                    {
+                        treatmentId: 'hifu',
+                        priority: '高度推薦（非侵入拉提）',
+                        focus: '非侵入聚焦超音波加熱 SMAS 筋膜層與真皮層，無傷口、恢復期短，適合輕中度鬆弛；臉部過瘦頰凹者需謹慎評估。',
+                        matchSub: ['嘴邊肉下垂', '下顎線模糊', '因下垂加深的法令紋／木偶紋', '眉眼下垂', '頸部鬆弛']
+                    },
+                    {
+                        treatmentId: 'thread',
+                        priority: '立即物理拉提推薦',
+                        focus: '植入可吸收倒鉤線材（PDO/PLLA/PCL）產生直接物理拉力提拉組織，當下可見輪廓收緊並刺激膠原，但屬微創侵入性、有 1～2 週腫脹瘀青恢復期。',
+                        matchSub: ['嘴邊肉下垂', '下顎線模糊', '因下垂加深的法令紋／木偶紋']
+                    }
+                ]
+            },
+            {
+                id: 'cat7',
+                number: '七',
+                title: '雙下巴與局部頑固脂肪雕塑',
+                icon: 'ph-person-arms-spread',
+                subSymptoms: ['雙下巴', '嘴邊肉脂肪', '蝴蝶袖', '腹部', '腰側（愛的小把手）', '大腿局部脂肪'],
+                recommendations: [
+                    {
+                        treatmentId: 'onda',
+                        priority: '高度推薦（減脂＋緊緻）',
+                        focus: '2.45GHz 超高頻微波穿透皮下脂肪層使脂肪細胞凋亡，同時加熱真皮層緊緻皮膚；無痛無恢復期，兼顧雙下巴／身體局部減脂與緊實。',
+                        matchSub: ['雙下巴', '嘴邊肉脂肪', '蝴蝶袖', '腹部', '腰側（愛的小把手）', '大腿局部脂肪']
+                    },
+                    {
+                        treatmentId: 'coolsculpting',
+                        priority: '高度推薦（減少脂肪細胞數）',
+                        focus: '利用低溫冷卻使「捏得起來」的皮下脂肪細胞結晶凋亡並經淋巴代謝，直接減少脂肪細胞數量；約 1～3 個月見效，無皮膚緊緻拉提效果。',
+                        matchSub: ['雙下巴', '蝴蝶袖', '腹部', '腰側（愛的小把手）', '大腿局部脂肪']
+                    }
+                ]
+            }
+        ];
+
+        // 應用程式狀態管理
+        const state = {
+            activeTab: 'wizard',
+            selectedCategories: [],
+            selectedSubSymptoms: [],
+            preferences: {
+                downtime: 'any',
+                speed: 'any',
+                type: 'any'
+            },
+            encyclopediaCat: 'all',
+            compareList: ['pico', 'hifu']
+        };
+
+        // 初始化頁面
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderEncyclopedia();
+            populateQuickCompareSelect();
+            updateCompareBadges();
+            renderCompareTable();
+            updateWizardProgress();
+            startSplashCountdown();
+        });
+
+        // ==========================================
+        // 模組一：智慧症狀諮詢邏輯
+        // ==========================================
+        function renderCategories() {
+            const grid = document.getElementById('category-grid');
+            grid.innerHTML = SYMPTOM_CATEGORIES.map(cat => {
+                const isSelected = state.selectedCategories.includes(cat.id);
+                return `
+                    <div onclick="toggleCategory('${cat.id}')" 
+                         class="cursor-pointer rounded-2xl p-4 border transition-all select-none flex flex-col justify-between gap-3 tap-scale
+                         ${isSelected 
+                            ? 'bg-gradient-to-br from-champagne-100 to-white border-champagne-500 shadow-soft ring-1 ring-champagne-400' 
+                            : 'bg-white/90 hover:bg-champagne-50/70 border-champagne-200/80'}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0
+                                ${isSelected ? 'bg-champagne-500 text-white' : 'bg-champagne-100 text-champagne-600'}">
+                                <i class="ph ${cat.icon}"></i>
+                            </div>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md ${isSelected ? 'bg-slatebrand-800 text-white' : 'bg-champagne-100 text-champagne-600'}">
+                                類別 ${cat.number}
+                            </span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slatebrand-900 text-sm sm:text-base leading-snug">${cat.title}</h4>
+                            <p class="text-xs text-slatebrand-700/80 mt-1 line-clamp-1">${cat.subSymptoms.join('、')}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-1 border-t border-champagne-100 text-xs font-medium">
+                            <span class="${isSelected ? 'text-champagne-600 font-semibold' : 'text-slate-400'}">
+                                ${isSelected ? '已選擇此類別' : '點擊選取'}
+                            </span>
+                            <i class="ph-fill ${isSelected ? 'ph-check-square text-champagne-600 text-base' : 'ph-square text-champagne-300 text-base'}"></i>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleCategory(catId) {
+            const idx = state.selectedCategories.indexOf(catId);
+            if (idx > -1) {
+                state.selectedCategories.splice(idx, 1);
+                const catObj = SYMPTOM_CATEGORIES.find(c => c.id === catId);
+                if (catObj) {
+                    state.selectedSubSymptoms = state.selectedSubSymptoms.filter(s => !catObj.subSymptoms.includes(s));
+                }
+            } else {
+                state.selectedCategories.push(catId);
+            }
+            renderCategories();
+            renderSubSymptoms();
+            updateWizardProgress();
+        }
+
+        function renderSubSymptoms() {
+            const container = document.getElementById('subsymptom-container');
+            if (state.selectedCategories.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl bg-champagne-50/70 border border-dashed border-champagne-300 text-slatebrand-700 text-sm">
+                        <i class="ph ph-hand-pointing text-2xl text-champagne-500 mb-1 block"></i>
+                        請先於上方「步驟一」點選至少一個困擾類別
+                    </div>
+                `;
+                return;
+            }
+
+            const selectedCats = SYMPTOM_CATEGORIES.filter(c => state.selectedCategories.includes(c.id));
+            container.innerHTML = selectedCats.map(cat => `
+                <div class="p-4 sm:p-5 rounded-2xl bg-white/90 border border-champagne-200 space-y-3 fade-in">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-bold text-slatebrand-900 flex items-center gap-2">
+                            <i class="ph-fill ${cat.icon} text-champagne-600"></i>
+                            <span>${cat.number}、${cat.title}</span>
+                        </h4>
+                        <button type="button" onclick="selectAllSubInCat('${cat.id}')" class="text-xs text-champagne-600 hover:underline font-medium">
+                            全選此類細項
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        ${cat.subSymptoms.map(sub => {
+                            const active = state.selectedSubSymptoms.includes(sub);
+                            return `
+                                <button type="button" onclick="toggleSubSymptom('${sub}')"
+                                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all flex items-center gap-1.5 tap-scale
+                                    ${active 
+                                        ? 'bg-slatebrand-800 text-white border-slatebrand-800 shadow-sm' 
+                                        : 'bg-champagne-50/70 hover:bg-champagne-100 text-slatebrand-800 border-champagne-200'}">
+                                    <i class="ph ${active ? 'ph-check text-champagne-300 font-bold' : 'ph-plus text-champagne-600'}"></i>
+                                    <span>${sub}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleSubSymptom(sub) {
+            const idx = state.selectedSubSymptoms.indexOf(sub);
+            if (idx > -1) {
+                state.selectedSubSymptoms.splice(idx, 1);
+            } else {
+                state.selectedSubSymptoms.push(sub);
+            }
+            renderSubSymptoms();
+            updateWizardProgress();
+        }
+
+        function selectAllSubInCat(catId) {
+            const cat = SYMPTOM_CATEGORIES.find(c => c.id === catId);
+            if (!cat) return;
+            cat.subSymptoms.forEach(sub => {
+                if (!state.selectedSubSymptoms.includes(sub)) {
+                    state.selectedSubSymptoms.push(sub);
+                }
+            });
+            renderSubSymptoms();
+            updateWizardProgress();
+        }
+
+        function setPreference(key, val) {
+            state.preferences[key] = val;
+            const group = document.getElementById(`pref-${key}`);
+            group.querySelectorAll('.pref-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-val') === val;
+                const icon = btn.querySelector('i');
+                if (isSelected) {
+                    btn.classList.add('active', 'bg-champagne-100/90', 'border-champagne-500', 'font-semibold', 'text-slatebrand-900');
+                    btn.classList.remove('bg-white', 'border-champagne-200', 'text-slatebrand-700');
+                    icon.className = 'ph-fill ph-check-circle text-champagne-600 text-base';
+                } else {
+                    btn.classList.remove('active', 'bg-champagne-100/90', 'border-champagne-500', 'font-semibold', 'text-slatebrand-900');
+                    btn.classList.add('bg-white', 'border-champagne-200', 'text-slatebrand-700');
+                    icon.className = 'ph ph-circle text-champagne-300 text-base';
+                }
+            });
+        }
+
+        // 初始化偏好按鈕樣式
+        ['downtime', 'speed', 'type'].forEach(k => setPreference(k, 'any'));
+
+        function resetWizard() {
+            state.selectedCategories = [];
+            state.selectedSubSymptoms = [];
+            ['downtime', 'speed', 'type'].forEach(k => setPreference(k, 'any'));
+            renderCategories();
+            renderSubSymptoms();
+            updateWizardProgress();
+            const reportSection = document.getElementById('report-section');
+            if (reportSection) reportSection.classList.add('hidden');
+            showToast('已清除所有選項，請重新評估');
+        }
+
+        // 生成專屬諮詢建議報告
+        function generateReport() {
+            if (state.selectedCategories.length === 0) {
+                showToast('請先在「步驟一」選擇至少一個困擾類別', true);
+                document.getElementById('category-grid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            const selectedCats = SYMPTOM_CATEGORIES.filter(c => state.selectedCategories.includes(c.id));
+            const recMap = new Map();
+
+            selectedCats.forEach(cat => {
+                cat.recommendations.forEach(rec => {
+                    const treatment = TREATMENTS.find(t => t.id === rec.treatmentId);
+                    if (!treatment) return;
+
+                    const catSubSymptoms = state.selectedSubSymptoms.filter(s => cat.subSymptoms.includes(s));
+                    const matchedSubs = catSubSymptoms.filter(s => rec.matchSub.includes(s));
+
+                    let score = rec.priority.includes('高度推薦') ? 10 : 5;
+                    if (catSubSymptoms.length > 0) {
+                        if (matchedSubs.length > 0) {
+                            score += matchedSubs.length * 4;
+                        } else {
+                            score -= 4;
+                        }
+                    }
+
+                    const prefMatches = [];
+                    const prefWarnings = [];
+
+                    if (state.preferences.downtime !== 'any') {
+                        if (state.preferences.downtime === 'none') {
+                            if (treatment.downtimeTag === 'none') {
+                                score += 3;
+                                prefMatches.push('符合無恢復期偏好');
+                            } else {
+                                score -= 3;
+                                prefWarnings.push('具短暫或微創恢復期');
+                            }
+                        } else if (state.preferences.downtime === 'short') {
+                            if (treatment.downtimeTag === 'none' || treatment.downtimeTag === 'short') {
+                                score += 2;
+                                prefMatches.push('符合短恢復期內');
+                            } else {
+                                score -= 2;
+                                prefWarnings.push('恢復期約 1~2 週');
+                            }
+                        } else if (state.preferences.downtime === 'medium') {
+                            score += 1;
+                        }
+                    }
+
+                    if (state.preferences.speed !== 'any') {
+                        if (treatment.speedTag === state.preferences.speed) {
+                            score += 3;
+                            prefMatches.push(state.preferences.speed === 'immediate' ? '符合快速/立即見效' : '符合自然漸進改善');
+                        } else {
+                            score -= 1;
+                            prefWarnings.push(treatment.speedTag === 'immediate' ? '屬立即見效型' : '需數週至數月漸進見效');
+                        }
+                    }
+
+                    if (state.preferences.type !== 'any') {
+                        if (treatment.typeTag === state.preferences.type) {
+                            score += 4;
+                            const typeNames = {
+                                'non-invasive': '符合非侵入式儀器',
+                                'injection': '符合注射微整形',
+                                'skincare': '符合溫和護膚煥膚'
+                            };
+                            prefMatches.push(typeNames[treatment.typeTag]);
+                        } else {
+                            score -= 3;
+                        }
+                    }
+
+                    if (!recMap.has(treatment.id)) {
+                        recMap.set(treatment.id, {
+                            treatment,
+                            score,
+                            reasons: [{
+                                catTitle: cat.title,
+                                priority: rec.priority,
+                                focus: rec.focus,
+                                matchedSubs
+                            }],
+                            prefMatches: [...new Set(prefMatches)],
+                            prefWarnings: [...new Set(prefWarnings)]
+                        });
+                    } else {
+                        const existing = recMap.get(treatment.id);
+                        existing.score += score;
+                        existing.reasons.push({
+                            catTitle: cat.title,
+                            priority: rec.priority,
+                            focus: rec.focus,
+                            matchedSubs
+                        });
+                        existing.prefMatches = [...new Set([...existing.prefMatches, ...prefMatches])];
+                        existing.prefWarnings = [...new Set([...existing.prefWarnings, ...prefWarnings])];
+                    }
+                });
+            });
+
+            const sortedRecs = Array.from(recMap.values()).sort((a, b) => b.score - a.score);
+
+            const reportSection = document.getElementById('report-section');
+            reportSection.classList.remove('hidden');
+
+            document.getElementById('report-summary-text').textContent = 
+                `依據您選擇的 ${selectedCats.length} 大困擾類別${state.selectedSubSymptoms.length > 0 ? `（含 ${state.selectedSubSymptoms.length} 項具體細項）` : ''}，系統共篩選出 ${sortedRecs.length} 項適配治療方案。`;
+
+            const tagsContainer = document.getElementById('report-selected-tags');
+            const catTags = selectedCats.map(c => `<span class="px-2.5 py-1 rounded-lg bg-slatebrand-800 text-white text-xs font-semibold">類別${c.number}：${c.title}</span>`);
+            const subTags = state.selectedSubSymptoms.map(s => `<span class="px-2.5 py-1 rounded-lg bg-white text-sage-700 border border-sage-300 text-xs font-medium"># ${s}</span>`);
+            tagsContainer.innerHTML = `
+                <span class="text-xs font-bold text-slatebrand-800 self-center mr-1">評估條件：</span>
+                ${catTags.join('')}
+                ${subTags.join('')}
+            `;
+
+            const listContainer = document.getElementById('report-recommendations');
+            listContainer.innerHTML = sortedRecs.map((item, index) => {
+                const { treatment, reasons, prefMatches, prefWarnings } = item;
+                const isTop = index < 2 || reasons.some(r => r.priority.includes('高度推薦'));
+                const defaultExpanded = index < 2;
+                const badgeText = isTop ? '高度推薦方案' : '輔助 / 搭配選擇';
+                const badgeStyle = isTop 
+                    ? 'bg-gradient-to-r from-sage-600 to-sage-700 text-white' 
+                    : 'bg-champagne-100 text-champagne-600 border border-champagne-300';
+                const isInCompare = state.compareList.includes(treatment.id);
+
+                return `
+                    <div class="rounded-3xl bg-white border ${isTop ? 'border-sage-300 shadow-soft' : 'border-champagne-200'} p-5 sm:p-7 transition-all">
+                        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                            <div class="space-y-2 flex-grow">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeStyle}">
+                                        ${badgeText}
+                                    </span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slatebrand-700 text-xs font-medium">
+                                        ${treatment.category}
+                                    </span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-champagne-100 text-champagne-600 border border-champagne-300 text-xs font-bold flex items-center gap-1">
+                                        <i class="ph-fill ph-repeat"></i> ${treatment.sessionsBadge}
+                                    </span>
+                                    ${prefMatches.map(m => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium"><i class="ph-fill ph-check-circle"></i> ${m}</span>`).join('')}
+                                    ${prefWarnings.map(w => `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium"><i class="ph-fill ph-info"></i> ${w}</span>`).join('')}
+                                </div>
+                                <h4 class="text-xl sm:text-2xl font-bold text-slatebrand-900">${treatment.name}</h4>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <button onclick="toggleCompare('${treatment.id}')" 
+                                    class="compare-btn-${treatment.id} px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5
+                                    ${isInCompare ? 'bg-slatebrand-800 text-white border-slatebrand-800' : 'bg-champagne-50 hover:bg-champagne-100 text-slatebrand-800 border-champagne-300'}">
+                                    <i class="ph ${isInCompare ? 'ph-check' : 'ph-scales'}"></i>
+                                    <span>${isInCompare ? '已加入比較' : '加入並排比較'}</span>
+                                </button>
+                                <button onclick="toggleDetailAccordion('rec-detail-${treatment.id}', this)" 
+                                    class="report-detail-toggle px-3.5 py-2 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 text-xs font-semibold border border-sage-200 transition flex items-center gap-1.5">
+                                    <span>${defaultExpanded ? '收合圖文介紹' : '展開圖文介紹'}</span>
+                                    <i class="ph ph-caret-down transition-transform" style="transform: ${defaultExpanded ? 'rotate(180deg)' : 'rotate(0deg)'}"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 space-y-2.5">
+                            ${reasons.map(r => `
+                                <div class="p-3.5 rounded-2xl bg-sage-50/70 border border-sage-200/80 text-xs sm:text-sm space-y-1">
+                                    <div class="flex flex-wrap items-center gap-1.5 font-semibold text-slatebrand-900">
+                                        <i class="ph-fill ph-target text-sage-600"></i>
+                                        <span>針對【${r.catTitle}】之改善重點（${r.priority}）：</span>
+                                        ${r.matchedSubs.length > 0 ? `<span class="text-xs text-sage-700 font-medium">對應細項：${r.matchedSubs.join('、')}</span>` : ''}
+                                    </div>
+                                    <p class="text-slatebrand-700 leading-relaxed">${r.focus}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div id="rec-detail-${treatment.id}" class="report-detail-panel ${defaultExpanded ? '' : 'hidden'} mt-5 pt-5 border-t border-champagne-200/80 space-y-5 fade-in">
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                                <div class="lg:col-span-5 rounded-2xl bg-ivory border border-champagne-200 overflow-hidden flex flex-col justify-between">
+                                    <div class="aspect-[16/9] w-full bg-ivory border-b border-champagne-200/70 overflow-hidden">
+                                        ${getTreatmentIllustration(treatment.id)}
+                                    </div>
+                                    <div class="p-3 bg-champagne-50/80 text-xs text-slatebrand-700 flex items-start gap-2">
+                                        <i class="ph-fill ph-image text-champagne-600 text-base shrink-0 mt-0.5"></i>
+                                        <span><strong>原理圖解：</strong>${treatment.diagramCaption}</span>
+                                    </div>
+                                </div>
+
+                                <div class="lg:col-span-7 flex flex-col justify-between gap-3.5 text-xs sm:text-sm">
+                                    <div class="p-4 rounded-2xl bg-ivory border border-champagne-200/80 space-y-1.5 flex-grow">
+                                        <div class="font-bold text-slatebrand-900 flex items-center gap-1.5 text-sm">
+                                            <i class="ph-fill ph-atom text-sage-600 text-lg"></i> 作用原理講解
+                                        </div>
+                                        <p class="text-slatebrand-700 leading-relaxed">${treatment.principle}</p>
+                                    </div>
+
+                                    <div class="p-4 rounded-2xl bg-gradient-to-r from-champagne-50 to-ivory border border-champagne-300/80 space-y-1.5">
+                                        <div class="font-bold text-slatebrand-900 flex items-center justify-between gap-2 text-sm">
+                                            <span class="flex items-center gap-1.5"><i class="ph-fill ph-calendar-plus text-champagne-600 text-lg"></i> 需要做幾次有效果（療程規劃）</span>
+                                            <span class="text-xs px-2.5 py-0.5 rounded-full bg-champagne-500 text-white font-semibold">${treatment.sessionsBadge}</span>
+                                        </div>
+                                        <p class="text-slatebrand-800 leading-relaxed font-medium">${treatment.sessionsDetail}</p>
+                                        <p class="text-xs text-slatebrand-700 pt-1 border-t border-champagne-200/60">
+                                            <strong>恢復期參考：</strong>${treatment.downtimeText}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                                <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-1.5">
+                                    <div class="font-bold text-emerald-900 flex items-center gap-1.5 text-sm">
+                                        <i class="ph-fill ph-thumbs-up text-emerald-600 text-lg"></i> 療程優點
+                                    </div>
+                                    <p class="text-slatebrand-700 leading-relaxed">${treatment.pros}</p>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-1.5">
+                                    <div class="font-bold text-amber-900 flex items-center gap-1.5 text-sm">
+                                        <i class="ph-fill ph-warning text-amber-600 text-lg"></i> 缺點與注意事項
+                                    </div>
+                                    <p class="text-slatebrand-700 leading-relaxed">${treatment.cons}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            reportSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast('已為您生成專屬圖文諮詢建議書');
+        }
+
+        function toggleDetailAccordion(id, btn) {
+            const el = document.getElementById(id);
+            const icon = btn.querySelector('i');
+            const label = btn.querySelector('span');
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+                if (label) label.textContent = '收合圖文介紹';
+            } else {
+                el.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+                if (label) label.textContent = '展開圖文介紹';
+            }
+        }
+
+        function toggleAllReportDetails(expand) {
+            document.querySelectorAll('.report-detail-panel').forEach(panel => {
+                if (expand) panel.classList.remove('hidden');
+                else panel.classList.add('hidden');
+            });
+            document.querySelectorAll('.report-detail-toggle').forEach(btn => {
+                const icon = btn.querySelector('i');
+                const label = btn.querySelector('span');
+                if (icon) icon.style.transform = expand ? 'rotate(180deg)' : 'rotate(0deg)';
+                if (label) label.textContent = expand ? '收合圖文介紹' : '展開圖文介紹';
+            });
+            showToast(expand ? '已展開所有建議療程圖文介紹' : '已收合詳細介紹');
+        }
+
+        function copyReportToClipboard() {
+            const selectedCats = SYMPTOM_CATEGORIES.filter(c => state.selectedCategories.includes(c.id)).map(c => c.title);
+            const reportCards = document.querySelectorAll('#report-recommendations h4');
+            const recDetails = Array.from(reportCards).map((el, i) => {
+                const name = el.textContent;
+                const t = TREATMENTS.find(item => item.name === name);
+                if (!t) return `${i + 1}. ${name}`;
+                return [
+                    `${i + 1}. ${t.name}`,
+                    `   • 建議次數：${t.sessionsBadge}（${t.sessionsDetail}）`,
+                    `   • 作用原理：${t.principle}`,
+                    `   • 核心優點：${t.pros}`,
+                    `   • 注意事項：${t.cons}`
+                ].join('\n');
+            });
+
+            const text = [
+                '【LUMIÈRE 美學智庫 - 醫美線上初步諮詢建議書】',
+                `■ 關注類別：${selectedCats.join('、') || '無'}`,
+                `■ 具體困擾：${state.selectedSubSymptoms.join('、') || '未指定細項'}`,
+                '',
+                '■ 系統推薦參考療程與完整介紹：',
+                ...recDetails,
+                '',
+                '※ 提醒：本清單僅供衛教與初步諮詢參考，實際療程規劃仍須由專業醫師現場評估診斷。'
+            ].join('\n');
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製完整諮詢建議書（含原理、次數與優缺點）！');
+            } catch (err) {
+                showToast('複製失敗，請手動選取文字複製', true);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function openTreatmentModal(id) {
+            const t = TREATMENTS.find(item => item.id === id);
+            if (!t) return;
+
+            document.getElementById('modal-category').textContent = t.category;
+            document.getElementById('modal-title').textContent = t.name;
+
+            const isInCompare = state.compareList.includes(t.id);
+            const cmpBtn = document.getElementById('modal-compare-btn');
+            cmpBtn.className = `px-4 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${isInCompare ? 'bg-slatebrand-800 text-white border-slatebrand-800' : 'bg-champagne-50 hover:bg-champagne-100 text-slatebrand-800 border-champagne-300'}`;
+            cmpBtn.innerHTML = `<i class="ph ${isInCompare ? 'ph-check' : 'ph-scales'}"></i><span>${isInCompare ? '已加入比較' : '加入並排比較'}</span>`;
+            cmpBtn.onclick = () => {
+                toggleCompare(t.id);
+                openTreatmentModal(t.id);
+            };
+
+            document.getElementById('modal-body').innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+                    <div class="md:col-span-5 rounded-2xl bg-white border border-champagne-200 overflow-hidden flex flex-col justify-between">
+                        <div class="aspect-[16/9] w-full bg-ivory border-b border-champagne-200/70">
+                            ${getTreatmentIllustration(t.id)}
+                        </div>
+                        <div class="p-3 bg-champagne-50 text-xs text-slatebrand-700">
+                            <strong>圖解說明：</strong>${t.diagramCaption}
+                        </div>
+                    </div>
+                    <div class="md:col-span-7 flex flex-col justify-between gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-white border border-champagne-200 space-y-1">
+                            <div class="font-bold text-slatebrand-900 flex items-center gap-1.5"><i class="ph-fill ph-atom text-sage-600"></i> 作用原理</div>
+                            <p class="text-slatebrand-700 leading-relaxed">${t.principle}</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-champagne-50 border border-champagne-300 space-y-1">
+                            <div class="font-bold text-slatebrand-900 flex items-center gap-1.5"><i class="ph-fill ph-calendar-plus text-champagne-600"></i> 需要做幾次有效果（${t.sessionsBadge}）</div>
+                            <p class="text-slatebrand-800 leading-relaxed font-medium">${t.sessionsDetail}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-white border border-champagne-200 text-xs sm:text-sm space-y-1">
+                    <div class="font-bold text-slatebrand-900 flex items-center gap-1.5"><i class="ph-fill ph-user-check text-sage-600"></i> 適用對象與症狀</div>
+                    <p class="text-slatebrand-700 leading-relaxed">${t.suitable}</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                        <div class="font-bold text-emerald-900 flex items-center gap-1.5"><i class="ph-fill ph-thumbs-up text-emerald-600"></i> 療程優點</div>
+                        <p class="text-slatebrand-700 leading-relaxed">${t.pros}</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1">
+                        <div class="font-bold text-amber-900 flex items-center gap-1.5"><i class="ph-fill ph-warning text-amber-600"></i> 缺點與風險</div>
+                        <p class="text-slatebrand-700 leading-relaxed">${t.cons}</p>
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('treatment-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTreatmentModal() {
+            const modal = document.getElementById('treatment-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // 模組二：療程百科全書邏輯
+        // ==========================================
+        function setEncyclopediaCategory(cat) {
+            state.encyclopediaCat = cat;
+            document.querySelectorAll('.enc-filter-btn').forEach(btn => {
+                if (btn.getAttribute('data-cat') === cat) {
+                    btn.classList.add('bg-slatebrand-800', 'text-white');
+                    btn.classList.remove('bg-white', 'text-slatebrand-700', 'border', 'border-champagne-200');
+                } else {
+                    btn.classList.remove('bg-slatebrand-800', 'text-white');
+                    btn.classList.add('bg-white', 'text-slatebrand-700', 'border', 'border-champagne-200');
+                }
+            });
+            renderEncyclopedia();
+        }
+
+        function renderEncyclopedia() {
+            const query = (document.getElementById('encyclopedia-search')?.value || '').trim().toLowerCase();
+            const grid = document.getElementById('encyclopedia-grid');
+
+            const filtered = TREATMENTS.filter(t => {
+                const matchCat = state.encyclopediaCat === 'all' || t.category === state.encyclopediaCat;
+                const matchSearch = !query || 
+                    t.name.toLowerCase().includes(query) ||
+                    t.principle.toLowerCase().includes(query) ||
+                    t.suitable.toLowerCase().includes(query) ||
+                    t.pros.toLowerCase().includes(query) ||
+                    t.cons.toLowerCase().includes(query);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full glass-card rounded-3xl p-12 text-center space-y-2">
+                        <i class="ph ph-magnifying-glass text-4xl text-champagne-400"></i>
+                        <p class="text-slatebrand-800 font-semibold">找不到符合「${query}」的療程資料</p>
+                        <p class="text-xs text-slatebrand-700">請嘗試更換關鍵字或切換其他分類標籤</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(t => {
+                const isInCompare = state.compareList.includes(t.id);
+                return `
+                    <article class="glass-card rounded-3xl p-6 shadow-glass flex flex-col justify-between gap-5 hover:border-sage-400 transition-all">
+                        <div class="space-y-4">
+                            <div class="flex items-start justify-between gap-3 border-b border-champagne-200/70 pb-4">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                                        <span class="inline-block px-2.5 py-0.5 rounded-lg bg-sage-100 text-sage-700 text-xs font-semibold">
+                                            ${t.category}
+                                        </span>
+                                        <span class="inline-block px-2.5 py-0.5 rounded-lg bg-champagne-100 text-champagne-600 text-xs font-bold">
+                                            ${t.sessionsBadge}
+                                        </span>
+                                    </div>
+                                    <h3 class="text-lg sm:text-xl font-bold text-slatebrand-900">${t.name}</h3>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button onclick="openTreatmentModal('${t.id}')" title="檢視完整圖文視窗" class="p-2 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 transition">
+                                        <i class="ph ph-arrows-out text-base"></i>
+                                    </button>
+                                    <button onclick="toggleCompare('${t.id}')" 
+                                        class="compare-btn-${t.id} px-3 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5
+                                        ${isInCompare ? 'bg-slatebrand-800 text-white border-slatebrand-800' : 'bg-white hover:bg-champagne-50 text-slatebrand-800 border-champagne-300'}">
+                                        <i class="ph ${isInCompare ? 'ph-check' : 'ph-plus'}"></i>
+                                        <span>${isInCompare ? '已加入比較' : '加入比較'}</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div onclick="openTreatmentModal('${t.id}')" class="cursor-pointer group rounded-2xl bg-ivory border border-champagne-200/80 overflow-hidden">
+                                <div class="aspect-[16/9] w-full overflow-hidden">
+                                    ${getTreatmentIllustration(t.id)}
+                                </div>
+                                <div class="px-3.5 py-2 bg-champagne-50/80 text-xs text-slatebrand-700 flex items-center justify-between gap-2">
+                                    <span class="truncate"><strong>原理圖解：</strong>${t.diagramCaption}</span>
+                                    <span class="text-sage-700 font-semibold shrink-0 group-hover:underline">放大檢視 &rarr;</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3 text-xs sm:text-sm leading-relaxed">
+                                <div class="p-3.5 rounded-2xl bg-white/80 border border-champagne-200/60">
+                                    <div class="font-bold text-slatebrand-900 mb-1 flex items-center gap-1.5">
+                                        <i class="ph-fill ph-atom text-sage-600"></i> 作用原理
+                                    </div>
+                                    <p class="text-slatebrand-700">${t.principle}</p>
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-champagne-50/90 border border-champagne-300/70">
+                                    <div class="font-bold text-slatebrand-900 mb-1 flex items-center gap-1.5">
+                                        <i class="ph-fill ph-calendar-plus text-champagne-600"></i> 需要做幾次有效果
+                                    </div>
+                                    <p class="text-slatebrand-800 font-medium">${t.sessionsDetail}</p>
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-sage-50/60 border border-sage-200/60">
+                                    <div class="font-bold text-slatebrand-900 mb-1 flex items-center gap-1.5">
+                                        <i class="ph-fill ph-sparkle text-sage-600"></i> 適用於
+                                    </div>
+                                    <p class="text-slatebrand-700">${t.suitable}</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div class="p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-200/60">
+                                        <div class="font-bold text-emerald-900 mb-1 flex items-center gap-1.5">
+                                            <i class="ph-fill ph-check-circle text-emerald-600"></i> 優點
+                                        </div>
+                                        <p class="text-slatebrand-700 text-xs leading-relaxed">${t.pros}</p>
+                                    </div>
+                                    <div class="p-3.5 rounded-2xl bg-amber-50/50 border border-amber-200/60">
+                                        <div class="font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+                                            <i class="ph-fill ph-warning-circle text-amber-600"></i> 缺點與風險
+                                        </div>
+                                        <p class="text-slatebrand-700 text-xs leading-relaxed">${t.cons}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 模組三：療程對比工作台邏輯
+        // ==========================================
+        function toggleCompare(treatmentId) {
+            const idx = state.compareList.indexOf(treatmentId);
+            const treatment = TREATMENTS.find(t => t.id === treatmentId);
+            if (!treatment) return;
+
+            if (idx > -1) {
+                state.compareList.splice(idx, 1);
+                showToast(`已從比較清單移除「${treatment.name}」`);
+            } else {
+                if (state.compareList.length >= 3) {
+                    showToast('最多只能同時比較 3 項療程，請先移除其中一項', true);
+                    return;
+                }
+                state.compareList.push(treatmentId);
+                showToast(`已將「${treatment.name}」加入對比工作台 (${state.compareList.length}/3)`);
+            }
+
+            updateCompareBadges();
+            updateAllCompareButtons(treatmentId);
+            if (state.activeTab === 'compare') {
+                renderCompareTable();
+            }
+        }
+
+        function updateAllCompareButtons(treatmentId) {
+            const isIn = state.compareList.includes(treatmentId);
+            document.querySelectorAll(`.compare-btn-${treatmentId}`).forEach(btn => {
+                if (isIn) {
+                    btn.className = `compare-btn-${treatmentId} shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 bg-slatebrand-800 text-white border-slatebrand-800`;
+                    btn.innerHTML = `<i class="ph ph-check"></i><span>已加入比較</span>`;
+                } else {
+                    btn.className = `compare-btn-${treatmentId} shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 bg-white hover:bg-champagne-50 text-slatebrand-800 border-champagne-300`;
+                    btn.innerHTML = `<i class="ph ph-scales"></i><span>加入比較</span>`;
+                }
+            });
+        }
+
+        function updateCompareBadges() {
+            const count = state.compareList.length;
+            document.getElementById('desktop-compare-badge').textContent = count;
+            document.getElementById('mobile-compare-badge').textContent = count;
+            document.querySelectorAll('.compare-count-inline').forEach(el => el.textContent = count);
+        }
+
+        function populateQuickCompareSelect() {
+            const select = document.getElementById('quick-add-select');
+            const groups = {};
+            TREATMENTS.forEach(t => {
+                if (!groups[t.category]) groups[t.category] = [];
+                groups[t.category].push(t);
+            });
+
+            let html = '<option value="">-- 請選擇欲加入比較的療程 (最多 3 項) --</option>';
+            Object.keys(groups).forEach(cat => {
+                html += `<optgroup label="${cat}">`;
+                groups[cat].forEach(t => {
+                    html += `<option value="${t.id}">${t.name}</option>`;
+                });
+                html += `</optgroup>`;
+            });
+            select.innerHTML = html;
+        }
+
+        function quickAddCompare() {
+            const select = document.getElementById('quick-add-select');
+            const val = select.value;
+            if (!val) {
+                showToast('請先從下拉選單選擇一項療程', true);
+                return;
+            }
+            if (state.compareList.includes(val)) {
+                showToast('此療程已在比較清單中', true);
+                return;
+            }
+            toggleCompare(val);
+            select.value = '';
+        }
+
+        function clearCompare() {
+            const oldIds = [...state.compareList];
+            state.compareList = [];
+            updateCompareBadges();
+            oldIds.forEach(id => updateAllCompareButtons(id));
+            renderCompareTable();
+            showToast('已清空比較清單');
+        }
+
+        function renderCompareTable() {
+            const container = document.getElementById('compare-table-container');
+            if (state.compareList.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-14 px-4 rounded-2xl bg-champagne-50/70 border border-dashed border-champagne-300 space-y-3">
+                        <i class="ph ph-scales text-4xl text-champagne-400 block mx-auto"></i>
+                        <h3 class="text-base font-bold text-slatebrand-900">目前尚未選取任何療程</h3>
+                        <p class="text-xs sm:text-sm text-slatebrand-700 max-w-md mx-auto">
+                            您可以從上方下拉選單快速加入，或前往「智慧症狀諮詢」與「療程百科全書」勾選最多 3 項療程進行橫向對比。
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            const items = state.compareList.map(id => TREATMENTS.find(t => t.id === id)).filter(Boolean);
+            const colWidth = items.length === 1 ? 'w-3/4' : items.length === 2 ? 'w-[42%]' : 'w-[28%]';
+
+            const rows = [
+                { label: '原理示意圖', key: 'diagram', isDiagram: true },
+                { label: '所屬分類', key: 'category', badge: true },
+                { label: '需要做幾次有效果', key: 'sessionsDetail', highlight: 'champagne' },
+                { label: '作用原理', key: 'principle' },
+                { label: '適用症狀', key: 'suitable' },
+                { label: '恢復期參考', key: 'downtimeText' },
+                { label: '核心優點', key: 'pros', highlight: 'emerald' },
+                { label: '缺點與風險', key: 'cons', highlight: 'amber' }
+            ];
+
+            const mobileCardsHtml = `
+                <div class="md:hidden space-y-4">
+                    <div class="flex flex-wrap gap-2">
+                        ${items.map((t, idx) => `
+                            <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slatebrand-800 text-white text-xs font-bold shadow-sm">
+                                <span class="w-4 h-4 rounded-full bg-champagne-500 text-white text-[10px] flex items-center justify-center">${idx + 1}</span>
+                                <span>${t.name}</span>
+                                <button onclick="toggleCompare('${t.id}')" aria-label="移除 ${t.name}" class="text-slate-300 hover:text-rose-300 ml-1">
+                                    <i class="ph ph-x"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    ${rows.map(row => `
+                        <div class="rounded-2xl bg-white border border-champagne-200 overflow-hidden shadow-sm">
+                            <div class="px-4 py-2.5 bg-champagne-100/80 border-b border-champagne-200 text-xs font-bold text-slatebrand-900 flex items-center gap-1.5">
+                                <span class="w-1.5 h-4 rounded-full bg-champagne-500"></span>
+                                <span>${row.label}</span>
+                            </div>
+                            <div class="divide-y divide-champagne-100">
+                                ${items.map((t, idx) => {
+                                    let cellBg = 'bg-white';
+                                    if (row.highlight === 'emerald') cellBg = 'bg-emerald-50/40';
+                                    if (row.highlight === 'amber') cellBg = 'bg-amber-50/40';
+                                    if (row.highlight === 'champagne') cellBg = 'bg-champagne-50/40';
+
+                                    let content = '';
+                                    if (row.isDiagram) {
+                                        content = `
+                                            <div onclick="openTreatmentModal('${t.id}')" class="cursor-pointer rounded-xl overflow-hidden border border-champagne-200 bg-ivory mt-1">
+                                                <div class="aspect-[16/9] w-full">${getTreatmentIllustration(t.id)}</div>
+                                            </div>
+                                        `;
+                                    } else if (row.badge) {
+                                        content = `<span class="inline-block px-2.5 py-1 rounded-lg bg-sage-100 text-sage-700 text-xs font-semibold mt-1">${t[row.key]}</span>`;
+                                    } else {
+                                        content = `<p class="text-xs text-slatebrand-700 leading-relaxed mt-1">${t[row.key]}</p>`;
+                                    }
+
+                                    return `
+                                        <div class="p-3.5 ${cellBg}">
+                                            <div class="text-xs font-bold text-slatebrand-900 flex items-center gap-1.5">
+                                                <span class="px-1.5 py-0.2 rounded bg-slatebrand-800 text-white text-[10px]">${idx + 1}</span>
+                                                <span>${t.name}</span>
+                                            </div>
+                                            ${content}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            const desktopTableHtml = `
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full min-w-[680px] border-collapse text-left">
+                        <thead>
+                            <tr>
+                                <th class="p-4 bg-sage-100/80 text-slatebrand-900 font-bold text-sm rounded-tl-2xl border-b border-champagne-200 w-36">比較項目</th>
+                                ${items.map((t, idx) => `
+                                    <th class="p-4 bg-white border-b border-l border-champagne-200 ${colWidth} ${idx === items.length - 1 ? 'rounded-tr-2xl' : ''} align-top">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <span class="text-base sm:text-lg font-bold text-slatebrand-900">${t.name}</span>
+                                            <button onclick="toggleCompare('${t.id}')" title="移除此項" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                                                <i class="ph ph-x text-base"></i>
+                                            </button>
+                                        </div>
+                                    </th>
+                                `).join('')}
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-champagne-200/70 text-xs sm:text-sm">
+                            ${rows.map(row => `
+                                <tr>
+                                    <td class="p-4 bg-champagne-50/70 font-bold text-slatebrand-800 align-top">${row.label}</td>
+                                    ${items.map(t => {
+                                        let cellBg = 'bg-white';
+                                        if (row.highlight === 'emerald') cellBg = 'bg-emerald-50/30';
+                                        if (row.highlight === 'amber') cellBg = 'bg-amber-50/30';
+                                        if (row.highlight === 'champagne') cellBg = 'bg-champagne-50/50';
+                                        
+                                        let content = '';
+                                        if (row.isDiagram) {
+                                            content = `
+                                                <div onclick="openTreatmentModal('${t.id}')" class="cursor-pointer rounded-xl overflow-hidden border border-champagne-200 bg-ivory">
+                                                    <div class="aspect-[16/9] w-full">${getTreatmentIllustration(t.id)}</div>
+                                                </div>
+                                            `;
+                                        } else if (row.badge) {
+                                            content = `<span class="inline-block px-2.5 py-1 rounded-lg bg-sage-100 text-sage-700 text-xs font-semibold">${t[row.key]}</span>`;
+                                        } else {
+                                            content = `<p class="text-slatebrand-700 leading-relaxed">${t[row.key]}</p>`;
+                                        }
+
+                                        return `<td class="p-4 border-l border-champagne-200/70 ${cellBg} align-top">${content}</td>`;
+                                    }).join('')}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            container.innerHTML = mobileCardsHtml + desktopTableHtml;
+        }
+    </script>
+</body>
+</html>
+```
+
+我已補回完整的 `getTreatmentIllustration()` 15 項醫療皮層 SVG 向量圖產生器，並修正了重複的 `DOMContentLoaded` 監聽器以啟動首頁 3 秒自動倒數。現在所有圖解、倒數跳轉與互動功能都已恢復正常。
